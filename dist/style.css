@@ -9,3 +9,10 @@
 @media(max-width:760px){#feature{bottom:9vh;max-width:80vw}#feature strong{font-size:3.9rem}#feature span{font-size:1.1rem}#screening{display:none}.catalogue #screening{display:block;width:min(240px,69vw);bottom:10vh;right:6vw}.catalogue #screening .studyFrame p,.catalogue #screening .note{display:none}.productHero{padding-bottom:15vh}.caseBody{padding-top:155px}.caseBody .studyFrame{padding:14px}}
 @media(max-height:710px) and (max-width:760px){#feature{display:none}#listing{top:max(145px,36%)}}
 @media(max-height:610px) and (min-width:761px){#screening{display:none}}
+#gallery:not([hidden]){background:#080b11e8}
+#gallery .research-paper{display:flex;flex-direction:column;justify-content:center;min-height:29vh;padding:clamp(20px,3vw,54px);background:var(--paper);color:var(--ink);border-radius:2px;text-decoration:none}
+.research-paper h2{font:500 clamp(1.5rem,3.2vw,3.5rem)/1.04 Arial,sans-serif;text-transform:none;letter-spacing:-.04em;margin:12px 0}
+.research-paper p{font:1.1rem/1.45 Arial,sans-serif;text-transform:none;margin:0 0 16px}
+.research-paper span{text-decoration:underline}
+.research-paper:hover{background:#e2e6ef!important}
+@media(max-width:760px){body.research #gallery{inset:24% 0 12%}body.research #mode{display:flex}}

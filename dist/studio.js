@@ -31,8 +31,24 @@ products.forEach(([name, category], i) => {
   $('roster').append(makeLink(i,'pair','<span>'+name+'</span><span>'+category+'</span>'));
   const thumbnail = '<img alt="" src="'+image(i)+'"><span>'+name+' / '+category+'</span>';
   $('thumbnails').append(makeLink(i,'thumb',thumbnail));
-  $('gallery').append(makeLink(i,'tile',thumbnail));
+
 });
+const publications = [
+  ['Sisu Athwala: Personalised feedback for medical students', 'PLOS One · 2025', 'A personalised AI feedback system for medical students preparing for exams.', 'https://doi.org/10.1371/journal.pone.0336154'],
+  ['AI-assisted scoring for short-answer questions', 'BMC Medical Education · 2025', 'A study comparing automated rubric-based scoring with human examiner marks.', 'https://doi.org/10.1186/s12909-025-07718-2'],
+  ['Aligning language models for clinical tasks', 'arXiv · 2023', 'An alignment method for medical question answering.', 'https://arxiv.org/abs/2309.02884'],
+  ['Retrieval and summarisation in medical education', 'arXiv · 2023', 'Methods for retrieving and summarising unstructured medical education material.', 'https://arxiv.org/abs/2308.00479']
+];
+for (const [title, publication, description, url] of publications) {
+  const paper = document.createElement('a');
+  paper.className = 'research-paper';
+  paper.href = url;
+  paper.innerHTML = '<small></small><h2></h2><p></p><span>Read paper</span>';
+  paper.querySelector('small').textContent = publication;
+  paper.querySelector('h2').textContent = title;
+  paper.querySelector('p').textContent = description;
+  $('gallery').append(paper);
+}
 function schedule() {
   playReel();
   clearTimeout(timer);
@@ -98,31 +114,31 @@ async function render() {
     await exit.finished;exit.cancel();
   }
   if(token!==transition)return;
-  page=target;
+  page=target==='gallery'?'research':target;
   const i=products.findIndex((_,n)=>target==='p/'+slug(n));
   const reading=i>=0 || page==='information';
-  document.body.classList.toggle('catalogue',page==='products');
+  document.body.classList.toggle('research',page==='research'); document.body.classList.toggle('catalogue',page==='products');
   document.body.classList.toggle('reading',reading);
-  $('listing').hidden=reading || page==='gallery';
-  $('gallery').hidden=page!=='gallery';
+  $('listing').hidden=reading || page==='research';
+  $('gallery').hidden=page!=='research';
   $('feature').hidden=page!=='home';
   $('screening').hidden=page!=='home' && page!=='products';
   $('detail').hidden=!reading;
   $('mode').hidden=reading || page==='products';
   $('pause').hidden=page!=='home';
-  $('mode').firstElementChild.textContent=page==='gallery'?'Hold for index':'Hold for gallery';
+  $('mode').firstElementChild.textContent=page==='research'?'Hold for index':'Hold for Researches';
   $('listTitle').textContent=page==='products'?'Product index':'Selected products';
   if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i,true).element);}
   if(page==='information') $('detail').innerHTML='<div class="caseHero"><span>Information</span><h1>Neurasense</h1></div><article class="caseBody"><small>The studio</small><h2>Software &amp; research</h2><p>Supun and Isuru build tools for collaboration, research and security. The product studio brings six of those systems together.</p><a href="#products">Explore products</a><a href="https://www.neurasense.io/research">Read the research</a></article>';
   const trigger=$('detail').querySelector('.viewStudy');
   if(trigger) trigger.onclick=()=>{const section=$('detail').querySelector('.caseBody');section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});section.querySelector('button').focus({preventScroll:true})};
   $('detail').scrollTop=0;
-  if(page==='gallery') $('gallery').children[selected].scrollIntoView({inline:'center',block:'nearest'});
+  if(page==='research') $('gallery').scrollLeft=0;
   document.title=(i>=0?products[i][0]:page==='home'?'Product Studio':page)+' — Neurasense';
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   hovering=false;schedule();
 }
-function toggleView(){location.hash=page==='gallery'?'home':'gallery'}
+function toggleView(){location.hash=page==='research'?'home':'research'}
 function cancelHold(){clearTimeout(hold);$('mode').classList.remove('holding')}
 $('mode').onpointerdown=e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);$('mode').classList.add('holding');hold=setTimeout(()=>{toggleView();cancelHold()},750)};
 $('mode').onpointerup=$('mode').onpointercancel=cancelHold;
