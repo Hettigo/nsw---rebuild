@@ -1,9 +1,37 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neurasense — Software & research</title><meta name="description" content="Explore six software products from Neurasense."><link rel="stylesheet" href="style.css?v=5"><script defer src="studies.js?v=3"></script><script defer src="studio.js?v=5"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neurasense — Software & research</title><meta name="description" content="Explore six software products from Neurasense."><link rel="stylesheet" href="style.css?v=10"><script defer src="studies.js?v=4"></script><script defer src="studio.js?v=11"></script></head>
 <body><a class="skip" href="#products">Skip to products</a>
 <header id="shell"><section class="paper primary"><div class="mast"><a href="#home" class="identity">Neurasense<small>Software &amp; research</small></a><button id="mobileMenu" aria-expanded="false" aria-controls="sitemap">Menu</button><nav><a href="#products">Products</a><a href="#research">Research</a><a href="#information">Information</a></nav><button id="expand" aria-expanded="false" aria-controls="extra editorial feed">Expand</button></div>
 <div class="strip"><div><b>6</b><br>Live products</div><div>Product studio<br><a href="https://www.neurasense.io/products">Neurasense.io</a></div></div>
-<div id="extra" inert><div class="subhead">In the studio</div><div id="roster"></div><div class="spotlight"><img src="media/0.jpg" alt="Studio workstation at night"><a href="#p/colab">Featured product &nbsp; coLab</a></div></div></section>
+<div id="extra" inert><div class="subhead">In the studio</div><div id="roster"></div><div class="spotlight"><img src="media/colab-studio.webp" alt="Studio workstation at night"><a href="#p/colab">Featured product &nbsp; coLab</a></div></div></section>
 <section class="paper" id="editorial" inert><p>Supun and Isuru founded Neurasense to build software for teams making decisions together. The studio works across collaboration, security, education and health research.</p><div><div class="subhead">Explore the studio</div><a href="#information">Studio information</a><a href="https://www.neurasense.io/research">Research publications</a></div></section><section class="paper" id="feed" inert><div class="subhead">Product catalogue</div><div id="thumbnails"></div></section><nav class="paper" id="sitemap" hidden><div class="subhead">Sitemap</div><a href="#home">Home</a><a href="#products">Products</a><a href="#research">Research</a><a href="#information">Information</a></nav></header>
 <div class="top"><span id="phrase">Carefully engineered.</span><span>Colombo time</span><time id="clock"></time></div>
-<main id="scene" tabindex="-1"><div id="backdrops" aria-hidden="true"></div><div class="shade"></div><section id="listing"><h1 id="listTitle">Selected products</h1><div id="rows"></div></section><a id="feature" href="#p/colab"><small>Featured product</small><strong></strong><span></span></a><div id="screening" aria-hidden="true"></div><section id="gallery" aria-label="Research publications" tabindex="0" hidden></section><section id="detail" hidden></section></main>
+<main id="scene" tabindex="-1"><div id="backdrops" aria-hidden="true"></div><div class="shade"></div><section id="listing"><h1 id="listTitle">Selected products</h1><div id="rows"></div></section><a id="feature" href="#p/colab"><small>Featured product</small><strong></strong><span></span></a><section id="gallery" aria-label="Research publications" tabindex="0" hidden></section><section id="detail" hidden></section></main>
+<template id="lipid-monitor-template">
+  <div class="lipid-monitor">
+    <img alt="">
+    <div class="lipid-report">
+      <p class="lipid-report-label">Lipid profiles</p>
+      <p><span id="lipid-report-total"></span> reports analyzed</p>
+      <p class="lipid-report-demo">Demo data</p>
+      <table>
+        <thead>
+          <tr><th scope="col">ID</th><th scope="col">TC</th><th scope="col">LDL-C</th><th scope="col">HDL-C</th><th scope="col">TG</th></tr>
+        </thead>
+        <tbody id="lipid-report-rows"></tbody>
+      </table>
+      <p id="lipid-report-range"></p>
+    </div>
+  </div>
+</template>
+<template id="vault-disk-template">
+  <div class="vault-disk">
+    <img alt="">
+    <div class="vault-platter-glint"></div>
+  </div>
+  <div class="vault-transfer">
+    <span class="vault-transfer-source">Encrypted on device</span>
+    <span class="vault-transfer-path"><span class="vault-transfer-pulse"></span></span>
+    <span class="vault-transfer-destination">Stored in Vault</span>
+  </div>
+</template>
 <footer><button id="effects">Esc / effects</button><a href="https://www.neurasense.io/research">Research library</a><button id="pause" aria-pressed="false">Pause motion</button><button id="mode" aria-label="Switch between product index and research"><span>Hold for Researches</span><i>•••</i></button></footer></body></html>

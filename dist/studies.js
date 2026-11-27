@@ -49,7 +49,7 @@ const studies = [
     ]
   }
 ];
-function studyPanel(i, interactive) {
+function studyPanel(i) {
   const data=studies[i];
   const wrap=document.createElement('section');
   wrap.className='study';
@@ -57,9 +57,7 @@ function studyPanel(i, interactive) {
   wrap.innerHTML='<div class="studyHead"><strong></strong><span>Workflow study</span></div><div class="studyFrame"><small></small><h2></h2><div class="readout"><span></span><b></b></div><p></p><small class="note"></small></div><div class="steps"></div>';
   wrap.querySelector('strong').textContent=products[i][0]+' / '+data.label;
   const controls=wrap.querySelector('.steps');
-  let phase=0;
   function show(n){
-    phase=n;
     const [title,key,value,context,copy,note]=data.frames[n];
     const frame=wrap.querySelector('.studyFrame');
     frame.querySelector('small').textContent=context;
@@ -68,15 +66,15 @@ function studyPanel(i, interactive) {
     frame.querySelector('b').textContent=value;
     frame.querySelector('p').textContent=copy;
     frame.querySelector('.note').textContent=note;
-    [...controls.children].forEach((el,k)=>{el.classList.toggle('current',k===n);if(interactive)el.setAttribute('aria-pressed',String(k===n))});
+    [...controls.children].forEach((el,k)=>{el.classList.toggle('current',k===n);el.setAttribute('aria-pressed',String(k===n))});
     if(!reduced.matches&&!paused)frame.animate([{opacity:.45,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280});
   }
   data.stages.forEach((step,n)=>{
-    const el=document.createElement(interactive?'button':'span');
+    const el=document.createElement('button');
     el.textContent=step;
-    if(interactive)el.onclick=()=>show(n);
+    el.onclick=()=>show(n);
     controls.append(el);
   });
   show(0);
-  return {element:wrap,advance:()=>show((phase+1)%3)};
+  return wrap;
 }
