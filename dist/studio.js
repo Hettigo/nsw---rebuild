@@ -24,7 +24,7 @@ const presentation = {
   }
 };
 const image = i => presentation[slug(i)]?.image ?? 'media/' + i + '.jpg';
-let selected = 0, page = '', expanded = false, timer, hold, transition = 0, effect = 0;
+let selected = 0, page = '', expanded = false, timer, transition = 0, effect = 0;
 let paused = reduced.matches, hovering = false;
 function makeLink(i, className, markup) {
   const link = document.createElement('a');
@@ -101,13 +101,13 @@ const textIndexes = {
     title: 'Research index',
     entries: [
       {
-        title: 'Sisu Athwala: Personalised feedback for medical students',
-        authors: 'Thilanka Seneviratne, Supun Manathunga, Wathsala Idirisingha, Kosala Somaratne, Kosala Marambe and Udaya Dangahadeniya',
+        title: 'Aligning large language models for clinical tasks',
+        authors: 'Supun Manathunga and Isuru Hettigoda',
         summary: [
-          'The researchers built a feedback tool for medical undergraduates preparing for exams. It used a curated knowledge base and students’ self-evaluations to tailor guidance on exam questions, study habits and stress management.',
-          'All 15 expert mentors who evaluated the tool agreed it identified strengths and areas to improve. In the student survey, 92% found its stress-management guidance helpful.'
+          'The authors proposed a method called expand–guess–refine to adapt large language models for medical question answering. It combines instruction tuning with techniques that guide the model at the time of the question.',
+          'In a preliminary evaluation, the method answered 70.63% of a subset of USMLE questions correctly.'
         ],
-        url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0336154'
+        url: 'https://arxiv.org/abs/2309.02884'
       },
       {
         title: 'AI-assisted scoring for short-answer questions',
@@ -119,15 +119,6 @@ const textIndexes = {
         url: 'https://link.springer.com/article/10.1186/s12909-025-07718-2'
       },
       {
-        title: 'Aligning large language models for clinical tasks',
-        authors: 'Supun Manathunga and Isuru Hettigoda',
-        summary: [
-          'The authors proposed a method called expand–guess–refine to adapt large language models for medical question answering. It combines instruction tuning with techniques that guide the model at the time of the question.',
-          'In a preliminary evaluation, the method answered 70.63% of a subset of USMLE questions correctly.'
-        ],
-        url: 'https://arxiv.org/abs/2309.02884'
-      },
-      {
         title: 'Retrieval and summarisation in medical education',
         authors: 'S. S. Manathunga and Y. A. Illangasekara',
         summary: [
@@ -135,6 +126,15 @@ const textIndexes = {
           'They also propose a method for summarising large, unstructured documents. It uses representative vectors to select passages, then generates a summary from the selected material.'
         ],
         url: 'https://arxiv.org/abs/2308.00479'
+      },
+      {
+        title: 'Sisu Athwala: Personalised feedback for medical students',
+        authors: 'Thilanka Seneviratne, Supun Manathunga, Wathsala Idirisingha, Kosala Somaratne, Kosala Marambe and Udaya Dangahadeniya',
+        summary: [
+          'The researchers built a feedback tool for medical undergraduates preparing for exams. It used a curated knowledge base and students’ self-evaluations to tailor guidance on exam questions, study habits and stress management.',
+          'All 15 expert mentors who evaluated the tool agreed it identified strengths and areas to improve. In the student survey, 92% found its stress-management guidance helpful.'
+        ],
+        url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0336154'
       }
     ]
   },
@@ -239,6 +239,7 @@ function sitemap(open) {
 $('mobileMenu').onclick=()=>{const open=$('sitemap').hidden;menu(false);sitemap(open)};
 function menu(open) {
   sitemap(false);
+  if (open) cancelHold();
   expanded=open;
   document.body.classList.toggle('expanded',open);
   $('expand').textContent=open?'Minimize':'Expand';
@@ -260,6 +261,7 @@ function caseContent(i) {
 async function render() {
   const token=++transition;
   const target=location.hash.slice(1)||'home';
+  cancelHold();
   menu(false);
   const animate=page && !reduced.matches && innerWidth>760;
   if(animate){
@@ -282,7 +284,8 @@ async function render() {
   $('feature').hidden=page!=='home';
   $('detail').hidden=!reading;
   $('mode').hidden=reading || page==='products' || page==='information';
-  $('mode').firstElementChild.textContent=page==='research'?'Hold for index':'Hold for Researches';
+  $('modeLabel').textContent = page === 'research' ? 'Hold for index' : 'Hold for Researches';
+  $('mode').setAttribute('aria-label', page === 'research' ? 'Return to selected products' : 'Open Research');
   $('listTitle').textContent = textIndex?.title ?? (page === 'products' ? 'Product index' : 'Selected products');
   for (const link of $('shell').querySelectorAll('.mast nav a, #sitemap a')) {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
@@ -300,11 +303,48 @@ async function render() {
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   hovering=false;schedule();
 }
-function toggleView(){location.hash=page==='research'?'home':'research'}
-function cancelHold(){clearTimeout(hold);$('mode').classList.remove('holding')}
-$('mode').onpointerdown=e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);$('mode').classList.add('holding');hold=setTimeout(()=>{toggleView();cancelHold()},750)};
-$('mode').onpointerup=$('mode').onpointercancel=cancelHold;
-$('mode').onclick=e=>{if(e.detail===0)toggleView()};
+const mode = $('mode');
+const holdDuration = 750;
+mode.style.setProperty('--hold-duration', holdDuration + 'ms');
+let holdTimer, holdPointer;
+
+function toggleView() {
+  mode.classList.add('tuned');
+  setTimeout(() => mode.classList.remove('tuned'), 180);
+  if (!paused && !reduced.matches) {
+    $('crtTuning').animate([
+      {transform: 'translateY(-26px)', opacity: 0},
+      {transform: 'translateY(45vh)', opacity: .65, offset: .45},
+      {transform: 'translateY(100vh)', opacity: 0}
+    ], {duration: 720, easing: 'ease-in-out'});
+  }
+  location.hash = page === 'research' ? 'home' : 'research';
+}
+
+function cancelHold() {
+  clearTimeout(holdTimer);
+  holdPointer = undefined;
+  mode.classList.remove('holding');
+}
+
+mode.onpointerdown = event => {
+  if (event.button !== 0 || holdPointer !== undefined) return;
+  holdPointer = event.pointerId;
+  mode.setPointerCapture(holdPointer);
+  mode.classList.add('holding');
+  holdTimer = setTimeout(() => {
+    cancelHold();
+    toggleView();
+  }, holdDuration);
+};
+
+mode.onpointerup = mode.onpointercancel = mode.onlostpointercapture = event => {
+  if (event.pointerId === holdPointer) cancelHold();
+};
+mode.onclick = event => {
+  if (event.detail === 0) toggleView();
+};
+window.addEventListener('blur', cancelHold);
 function effects(){document.body.classList.remove('fx'+effect);effect=(effect+1)%4;document.body.classList.add('fx'+effect);$('effects').textContent=['Esc / effects','FX / silver','FX / scan','FX / tint'][effect]}
 $('effects').onclick=effects;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sitemap').hidden){sitemap(false);$('mobileMenu').focus()}else if(expanded){menu(false);$('expand').focus()}else effects()}});
