@@ -180,7 +180,7 @@ function renderTextIndex(index) {
     }
     active = i;
     if (index === textIndexes.research) selectedPaper = i;
-    rows[i].classList.add('active');
+    rows[i].classList.toggle('active', rows.length > 1);
     rows[i].setAttribute('aria-pressed', 'true');
     const {title, authors, summary, url} = index.entries[i];
     preview.setAttribute('aria-label', title);
