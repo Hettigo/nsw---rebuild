@@ -209,7 +209,6 @@ function schedule() {
   const showingProduct = ['home', 'products', 'p/' + selectedSlug].includes(page);
   const showingLipidReports = selectedSlug === 'lipd-hub' && showingProduct;
   const showingVaultTransfer = selectedSlug === 'vault' && showingProduct;
-  $('pause').hidden = page !== 'home' && !showingLipidReports && !showingVaultTransfer;
   $('backdrops').classList.toggle('vault-motion', showingVaultTransfer && !expanded && !document.hidden);
   const updateLipidReports = showingLipidReports && !paused && !expanded && !document.hidden;
   if (updateLipidReports && lipidReportTimer === undefined) {
