@@ -9,7 +9,21 @@ const products = [
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
-const image = i => 'media/' + i + '.jpg';
+const presentation = {
+  colab: {
+    image: 'media/colab-studio.webp'
+  },
+  vault: {
+    image: 'media/vault-platter.webp',
+    backdrop: 'vault-disk-template'
+  },
+  'lipd-hub': {
+    image: 'media/lipd-hub-monitor.webp?v=3',
+    backdrop: 'lipid-monitor-template',
+    tagline: 'A clearer view of lipid data'
+  }
+};
+const image = i => presentation[slug(i)]?.image ?? 'media/' + i + '.jpg';
 let selected = 0, page = '', expanded = false, timer, hold, transition = 0, effect = 0;
 let paused = reduced.matches, hovering = false;
 function makeLink(i, className, markup) {
@@ -20,9 +34,17 @@ function makeLink(i, className, markup) {
   return link;
 }
 products.forEach(([name, category], i) => {
+  const productSlug = slug(i);
   const shot = document.createElement('div');
-  shot.className = 'shot';
-  shot.style.backgroundImage = 'url("' + image(i) + '")';
+  shot.className = 'shot shot-' + productSlug;
+  const backdrop = presentation[productSlug]?.backdrop;
+  if (backdrop) {
+    const artwork = $(backdrop).content.cloneNode(true);
+    artwork.querySelector('img').src = image(i);
+    shot.append(artwork);
+  } else {
+    shot.style.backgroundImage = 'url("' + image(i) + '")';
+  }
   $('backdrops').append(shot);
   const row = makeLink(i, 'row', '<span>'+name+'</span><span>'+category+'</span><span>Live</span>');
   row.onpointerenter = event => { if(event.pointerType === 'mouse'){hovering=true;select(i);} };
@@ -33,45 +55,175 @@ products.forEach(([name, category], i) => {
   $('thumbnails').append(makeLink(i,'thumb',thumbnail));
 
 });
-const publications = [
-  ['Sisu Athwala: Personalised feedback for medical students', 'PLOS One · 2025', 'A personalised AI feedback system for medical students preparing for exams.', 'https://doi.org/10.1371/journal.pone.0336154'],
-  ['AI-assisted scoring for short-answer questions', 'BMC Medical Education · 2025', 'A study comparing automated rubric-based scoring with human examiner marks.', 'https://doi.org/10.1186/s12909-025-07718-2'],
-  ['Aligning language models for clinical tasks', 'arXiv · 2023', 'An alignment method for medical question answering.', 'https://arxiv.org/abs/2309.02884'],
-  ['Retrieval and summarisation in medical education', 'arXiv · 2023', 'Methods for retrieving and summarising unstructured medical education material.', 'https://arxiv.org/abs/2308.00479']
-];
-for (const [title, publication, description, url] of publications) {
-  const paper = document.createElement('a');
-  paper.className = 'research-paper';
-  paper.href = url;
-  paper.innerHTML = '<small></small><h2></h2><p></p><span>Read paper</span>';
-  paper.querySelector('small').textContent = publication;
-  paper.querySelector('h2').textContent = title;
-  paper.querySelector('p').textContent = description;
-  $('gallery').append(paper);
+const lipidReportRows = $('lipid-report-rows');
+const lipidReportPageSize = 12;
+const reportNumber = new Intl.NumberFormat('en');
+let lipidReportCount = 1248;
+let lipidReportTimer;
+
+function lipidReportRow(id) {
+  const hdl = 46 + (id * 7) % 20;
+  const ldl = 84 + (id * 17) % 55;
+  const triglycerides = 90 + (id * 13) % 80;
+  const total = Math.round(hdl + ldl + triglycerides / 5);
+  const row = document.createElement('tr');
+  for (const value of [id, total, ldl, hdl, triglycerides]) {
+    const cell = row.insertCell();
+    cell.textContent = value;
+  }
+  return row;
+}
+
+function summarizeLipidReports() {
+  const count = reportNumber.format(lipidReportCount);
+  $('lipid-report-total').textContent = count;
+  $('lipid-report-range').textContent = '1–' + lipidReportPageSize + ' of ' + count;
+}
+
+for (let offset = 0; offset < lipidReportPageSize; offset++) {
+  lipidReportRows.append(lipidReportRow(lipidReportCount - offset));
+}
+summarizeLipidReports();
+
+function addLipidReport() {
+  const row = lipidReportRow(++lipidReportCount);
+  lipidReportRows.lastElementChild.remove();
+  lipidReportRows.prepend(row);
+  summarizeLipidReports();
+  if (!reduced.matches) {
+    const highlight = [{ backgroundColor: '#4a9f8f48', color: '#b2e0d6' }, { backgroundColor: 'transparent', color: '#719994' }];
+    row.animate(highlight, { duration: 720, easing: 'ease-out' });
+    $('lipid-report-total').animate(highlight, { duration: 720, easing: 'ease-out' });
+  }
+}
+const textIndexes = {
+  research: {
+    title: 'Research index',
+    entries: [
+      {
+        title: 'Sisu Athwala: Personalised feedback for medical students',
+        authors: 'Thilanka Seneviratne, Supun Manathunga, Wathsala Idirisingha, Kosala Somaratne, Kosala Marambe and Udaya Dangahadeniya',
+        summary: [
+          'The researchers built a feedback tool for medical undergraduates preparing for exams. It used a curated knowledge base and students’ self-evaluations to tailor guidance on exam questions, study habits and stress management.',
+          'All 15 expert mentors who evaluated the tool agreed it identified strengths and areas to improve. In the student survey, 92% found its stress-management guidance helpful.'
+        ],
+        url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0336154'
+      },
+      {
+        title: 'AI-assisted scoring for short-answer questions',
+        authors: 'H. M. T. W. Seneviratne and S. S. Manathunga',
+        summary: [
+          'The researchers gave a language model short-answer responses from a pharmacology course along with the instructors’ scoring rubrics. The model scored each answer against those criteria and generated feedback.',
+          'Across 30 answers, the model’s scores correlated with scores from two independent examiners at 0.93 and 0.96. The evaluation covered a single course.'
+        ],
+        url: 'https://link.springer.com/article/10.1186/s12909-025-07718-2'
+      },
+      {
+        title: 'Aligning large language models for clinical tasks',
+        authors: 'Supun Manathunga and Isuru Hettigoda',
+        summary: [
+          'The authors proposed a method called expand–guess–refine to adapt large language models for medical question answering. It combines instruction tuning with techniques that guide the model at the time of the question.',
+          'In a preliminary evaluation, the method answered 70.63% of a subset of USMLE questions correctly.'
+        ],
+        url: 'https://arxiv.org/abs/2309.02884'
+      },
+      {
+        title: 'Retrieval and summarisation in medical education',
+        authors: 'S. S. Manathunga and Y. A. Illangasekara',
+        summary: [
+          'The authors describe how a language model can retrieve relevant passages from a curated collection of medical education material when answering a question.',
+          'They also propose a method for summarising large, unstructured documents. It uses representative vectors to select passages, then generates a summary from the selected material.'
+        ],
+        url: 'https://arxiv.org/abs/2308.00479'
+      }
+    ]
+  },
+  information: {
+    title: 'Information',
+    entries: [{title: 'Contact us', summary: ['Contact details coming soon.']}]
+  }
+};
+const stackedIndex = matchMedia('(max-width: 760px)');
+let selectedPaper = 0;
+
+function renderTextIndex(index) {
+  const preview = $('indexPreview');
+  const summaryText = $('indexPreviewSummary');
+  const source = $('indexPreviewLink');
+  let active = -1;
+  const rows = index.entries.map((entry, i) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'row index-row';
+    row.textContent = entry.title;
+    row.setAttribute('aria-controls', 'indexPreview');
+    row.setAttribute('aria-pressed', 'false');
+    row.onpointerenter = event => {
+      if (event.pointerType === 'mouse' && !stackedIndex.matches) selectEntry(i);
+    };
+    row.onfocus = () => selectEntry(i);
+    row.onclick = () => {
+      selectEntry(i);
+      if (stackedIndex.matches) {
+        preview.focus({preventScroll: true});
+        preview.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth', block: 'start'});
+      }
+    };
+    return row;
+  });
+
+  function selectEntry(i) {
+    if (active === i) return;
+    if (active >= 0) {
+      rows[active].classList.remove('active');
+      rows[active].setAttribute('aria-pressed', 'false');
+    }
+    active = i;
+    if (index === textIndexes.research) selectedPaper = i;
+    rows[i].classList.add('active');
+    rows[i].setAttribute('aria-pressed', 'true');
+    const {title, authors, summary, url} = index.entries[i];
+    preview.setAttribute('aria-label', title);
+    $('indexPreviewAuthors').textContent = authors ?? '';
+    $('indexPreviewAuthors').hidden = !authors;
+    summaryText.replaceChildren(...summary.map(text => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      return paragraph;
+    }));
+    $('indexPreviewSource').hidden = !url;
+    if (url) source.href = url;
+    else source.removeAttribute('href');
+    preview.scrollTop = 0;
+  }
+
+  $('indexRows').replaceChildren(...rows);
+  selectEntry(index === textIndexes.research ? selectedPaper : 0);
 }
 function schedule() {
-  playReel();
   clearTimeout(timer);
   const running = page==='home' && !expanded && !paused && !hovering && !document.hidden;
   [...$('rows').children].forEach((el,i)=>el.classList.toggle('running',running && i===selected));
   if(running) timer=setTimeout(()=>select((selected+1)%products.length),8000);
-}
-let reel;
-let reelTimer;
-function playReel() {
-  clearInterval(reelTimer);
-  if((page==='home'||page==='products') && !paused && !expanded && !document.hidden) {
-    reelTimer=setInterval(()=>reel?.advance(),2600);
+  const selectedSlug = slug(selected);
+  const showingProduct = ['home', 'products', 'p/' + selectedSlug].includes(page);
+  const showingLipidReports = selectedSlug === 'lipd-hub' && showingProduct;
+  const showingVaultTransfer = selectedSlug === 'vault' && showingProduct;
+  $('pause').hidden = page !== 'home' && !showingLipidReports && !showingVaultTransfer;
+  $('backdrops').classList.toggle('vault-motion', showingVaultTransfer && !expanded && !document.hidden);
+  const updateLipidReports = showingLipidReports && !paused && !expanded && !document.hidden;
+  if (updateLipidReports && lipidReportTimer === undefined) {
+    lipidReportTimer = setInterval(addLipidReport, 2400);
+  } else if (!updateLipidReports && lipidReportTimer !== undefined) {
+    clearInterval(lipidReportTimer);
+    lipidReportTimer = undefined;
   }
 }
 function present(i){
   const feature=$('feature');
   feature.href='#p/'+slug(i);
   feature.querySelector('strong').textContent=products[i][0];
-  feature.querySelector('span').textContent=products[i][2];
-  reel=studyPanel(i,false);
-  $('screening').replaceChildren(reel.element);
-  playReel();
+  feature.querySelector('span').textContent = presentation[slug(i)]?.tagline ?? products[i][2];
 }
 function select(i) {
   present(i);
@@ -102,7 +254,9 @@ $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
 function caseContent(i) {
   const [name,category,title,story,path]=products[i];
-  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1><button class="viewStudy">Explore workflow</button></div></div><article class="caseBody"><small>About '+name+'</small><h2>'+title+'</h2><p>'+story+'</p><a href="https://www.neurasense.io/'+(path||'products')+'">Explore product</a><a href="#p/'+slug((i+1)%products.length)+'">Next product</a><a href="#products">Product index</a></article>';
+  const tagline = presentation[slug(i)]?.tagline;
+  const heroTagline = tagline ? '<p class="productTagline">' + tagline + '</p>' : '';
+  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<button class="viewStudy">Explore workflow</button></div></div><article class="caseBody"><small>About '+name+'</small><h2>'+title+'</h2><p>'+story+'</p><a href="https://www.neurasense.io/'+(path||'products')+'">Explore product</a><a href="#p/'+slug((i+1)%products.length)+'">Next product</a><a href="#products">Product index</a></article>';
 }
 async function render() {
   const token=++transition;
@@ -116,25 +270,34 @@ async function render() {
   if(token!==transition)return;
   page=target==='gallery'?'research':target;
   const i=products.findIndex((_,n)=>target==='p/'+slug(n));
-  const reading=i>=0 || page==='information';
-  document.body.classList.toggle('research',page==='research'); document.body.classList.toggle('catalogue',page==='products');
-  document.body.classList.toggle('reading',reading);
-  $('listing').hidden=reading || page==='research';
-  $('gallery').hidden=page!=='research';
+  const reading = i >= 0;
+  const textIndex = Object.hasOwn(textIndexes, page) ? textIndexes[page] : null;
+  document.body.classList.toggle('research',page==='research');
+  document.body.classList.toggle('catalogue', page === 'products' || Boolean(textIndex));
+  document.body.classList.toggle('text-index', Boolean(textIndex));
+  $('listing').hidden = reading;
+  $('rows').hidden = Boolean(textIndex);
+  $('indexRows').hidden = !textIndex;
+  $('indexPreview').hidden = !textIndex;
+  $('backdrops').hidden = Boolean(textIndex);
   $('feature').hidden=page!=='home';
-  $('screening').hidden=page!=='home' && page!=='products';
   $('detail').hidden=!reading;
-  $('mode').hidden=reading || page==='products';
-  $('pause').hidden=page!=='home';
+  $('mode').hidden=reading || page==='products' || page==='information';
   $('mode').firstElementChild.textContent=page==='research'?'Hold for index':'Hold for Researches';
-  $('listTitle').textContent=page==='products'?'Product index':'Selected products';
-  if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i,true).element);}
-  if(page==='information') $('detail').innerHTML='<div class="caseHero"><span>Information</span><h1>Neurasense</h1></div><article class="caseBody"><small>The studio</small><h2>Software &amp; research</h2><p>Supun and Isuru build tools for collaboration, research and security. The product studio brings six of those systems together.</p><a href="#products">Explore products</a><a href="https://www.neurasense.io/research">Read the research</a></article>';
+  $('listTitle').textContent = textIndex?.title ?? (page === 'products' ? 'Product index' : 'Selected products');
+  for (const link of $('shell').querySelectorAll('.mast nav a, #sitemap a')) {
+    if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (textIndex) {
+    renderTextIndex(textIndex);
+    $('scene').scrollTop = 0;
+  }
+  if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i));}
   const trigger=$('detail').querySelector('.viewStudy');
   if(trigger) trigger.onclick=()=>{const section=$('detail').querySelector('.caseBody');section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});section.querySelector('button').focus({preventScroll:true})};
   $('detail').scrollTop=0;
-  if(page==='research') $('gallery').scrollLeft=0;
-  document.title=(i>=0?products[i][0]:page==='home'?'Product Studio':page)+' — Neurasense';
+  document.title = (i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense';
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   hovering=false;schedule();
 }
@@ -143,13 +306,6 @@ function cancelHold(){clearTimeout(hold);$('mode').classList.remove('holding')}
 $('mode').onpointerdown=e=>{if(e.button!==0)return;e.currentTarget.setPointerCapture(e.pointerId);$('mode').classList.add('holding');hold=setTimeout(()=>{toggleView();cancelHold()},750)};
 $('mode').onpointerup=$('mode').onpointercancel=cancelHold;
 $('mode').onclick=e=>{if(e.detail===0)toggleView()};
-$('gallery').onwheel=e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$('gallery').scrollLeft+=e.deltaY}};
-let dragStart, origin, dragged=false;
-$('gallery').onpointerdown=e=>{if(e.pointerType!=='mouse')return;dragStart=e.clientX;origin=$('gallery').scrollLeft;dragged=false};
-$('gallery').ondragstart=e=>e.preventDefault();
-$('gallery').onpointermove=e=>{if(dragStart==null||!e.buttons)return;const delta=e.clientX-dragStart;if(Math.abs(delta)>5){dragged=true;$('gallery').style.scrollSnapType='none';$('gallery').scrollLeft=origin-delta}};
-window.addEventListener('pointerup',()=>{dragStart=null;$('gallery').style.scrollSnapType=''});
-$('gallery').addEventListener('click',e=>{if(dragged){e.preventDefault();dragged=false}},true);
 function effects(){document.body.classList.remove('fx'+effect);effect=(effect+1)%4;document.body.classList.add('fx'+effect);$('effects').textContent=['Esc / effects','FX / silver','FX / scan','FX / tint'][effect]}
 $('effects').onclick=effects;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sitemap').hidden){sitemap(false);$('mobileMenu').focus()}else if(expanded){menu(false);$('expand').focus()}else effects()}});
