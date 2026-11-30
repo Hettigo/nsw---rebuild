@@ -11,19 +11,32 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
 const presentation = {
   colab: {
-    image: 'media/colab-studio.webp'
+    image: 'media/colab-studio.webp',
+    caption: 'Plan work around milestones, discuss tasks in context, and keep a signed log of team decisions.'
+  },
+  nsqr: {
+    caption: 'Create branded QR codes, change their destinations after printing, and track scans by time, country, and device.'
   },
   vault: {
     image: 'media/vault-platter.webp',
-    backdrop: 'vault-disk-template'
+    backdrop: 'vault-disk-template',
+    caption: 'Encrypt files on your device and control who can open them with access policies.'
+  },
+  presence: {
+    caption: 'See attendance as people check in, control access to each session, and export records by session or date range.'
   },
   'lipd-hub': {
     image: 'media/lipd-hub-monitor.webp?v=3',
     backdrop: 'lipid-monitor-template',
-    tagline: 'A clearer view of lipid data'
+    tagline: 'A clearer view of lipid data',
+    caption: 'Identify patterns in lipid profiles, coordinate referrals, and prepare data for research.'
+  },
+  aes: {
+    caption: 'Use AI to score essays consistently and give students actionable feedback at scale.'
   }
 };
 const image = i => presentation[slug(i)]?.image ?? 'media/' + i + '.jpg';
+const touchPrimary = matchMedia('(hover: none)');
 let selected = 0, page = '', expanded = false, timer, transition = 0, effect = 0;
 let paused = reduced.matches, hovering = false;
 function makeLink(i, className, markup) {
@@ -49,6 +62,15 @@ products.forEach(([name, category], i) => {
   const row = makeLink(i, 'row', '<span>'+name+'</span><span>'+category+'</span><span>Live</span>');
   row.onpointerenter = event => { if(event.pointerType === 'mouse'){hovering=true;select(i);} };
   row.onfocus = () => { hovering=true;select(i); };
+  row.onclick = event => {
+    if (page !== 'products' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const touch = event.pointerType === 'touch' || event.pointerType === 'pen'
+      || (!event.pointerType && event.detail > 0 && touchPrimary.matches);
+    if (touch) {
+      event.preventDefault();
+      select(i);
+    }
+  };
   $('rows').append(row);
   $('roster').append(makeLink(i,'pair','<span>'+name+'</span><span>'+category+'</span>'));
   const thumbnail = '<img alt="" src="'+image(i)+'"><span>'+name+' / '+category+'</span>';
@@ -219,19 +241,58 @@ function schedule() {
   }
 }
 function present(i){
+  const productSlug = slug(i);
+  const {caption, tagline} = presentation[productSlug];
   const feature=$('feature');
-  feature.href='#p/'+slug(i);
+  feature.href='#p/'+productSlug;
   feature.querySelector('strong').textContent=products[i][0];
-  feature.querySelector('span').textContent = presentation[slug(i)]?.tagline ?? products[i][2];
+  feature.querySelector('span').textContent = tagline ?? products[i][2];
+  const description = $('productDescription');
+  if (description.textContent !== caption) description.textContent = caption;
+  const openProduct = $('openProduct');
+  openProduct.href = feature.hash;
+  openProduct.setAttribute('aria-label', 'Open ' + products[i][0]);
 }
 function select(i) {
   present(i);
   selected=i;
   [...$('backdrops').children].forEach((el,n)=>el.classList.toggle('on',i===n));
-  [...$('rows').children].forEach((el,n)=>el.classList.toggle('active',i===n));
+  [...$('rows').children].forEach((row, n) => {
+    const active = i === n;
+    row.classList.toggle('active', active);
+    if (active) row.setAttribute('aria-current', 'true');
+    else row.removeAttribute('aria-current');
+  });
   schedule();
 }
 $('rows').onpointerleave = $('rows').onfocusout = () => {hovering=false;schedule()};
+let wheelTravel = 0;
+let lastProductWheel = -Infinity;
+let lastProductStep = -Infinity;
+let lastProductDirection = 0;
+
+$('scene').addEventListener('wheel', event => {
+  if (page !== 'products' || !event.target.closest('#listing, #productPreview') || event.ctrlKey) return;
+  const {deltaMode, deltaX, deltaY, timeStamp} = event;
+  if (!deltaY || Math.abs(deltaX) > Math.abs(deltaY)) return;
+  const direction = Math.sign(deltaY);
+  const next = selected + direction;
+  if (next < 0 || next >= products.length) {
+    wheelTravel = 0;
+    return;
+  }
+  event.preventDefault();
+  if (timeStamp - lastProductWheel > 180 || Math.sign(wheelTravel) !== direction) wheelTravel = 0;
+  lastProductWheel = timeStamp;
+  if (direction === lastProductDirection && timeStamp - lastProductStep < 180) return;
+  wheelTravel += deltaMode === 0 ? deltaY : direction * 40;
+  if (Math.abs(wheelTravel) < 38) return;
+  wheelTravel = 0;
+  lastProductStep = timeStamp;
+  lastProductDirection = direction;
+  select(next);
+}, {passive: false});
+
 function sitemap(open) {
   $('sitemap').hidden=!open;
   $('mobileMenu').setAttribute('aria-expanded',String(open));
@@ -261,9 +322,11 @@ function caseContent(i) {
 async function render() {
   const token=++transition;
   const target=location.hash.slice(1)||'home';
+  const tuning = target === tuningTarget;
+  tuningTarget = undefined;
   cancelHold();
   menu(false);
-  const animate=page && !reduced.matches && innerWidth>760;
+  const animate=page && !tuning && !reduced.matches && innerWidth>760;
   if(animate){
     const exit=$('scene').animate([{opacity:1},{opacity:0,filter:'blur(14px)',transform:'translateY(-14px)'}],{duration:520,easing:'ease-in',fill:'forwards'});
     await exit.finished;exit.cancel();
@@ -272,14 +335,17 @@ async function render() {
   page=target==='gallery'?'research':target;
   const i=products.findIndex((_,n)=>target==='p/'+slug(n));
   const reading = i >= 0;
+  const productIndex = page === 'products';
   const textIndex = Object.hasOwn(textIndexes, page) ? textIndexes[page] : null;
   document.body.classList.toggle('research',page==='research');
-  document.body.classList.toggle('catalogue', page === 'products' || Boolean(textIndex));
+  document.body.classList.toggle('catalogue', productIndex || Boolean(textIndex));
+  document.body.classList.toggle('product-index', productIndex);
   document.body.classList.toggle('text-index', Boolean(textIndex));
   $('listing').hidden = reading;
   $('rows').hidden = Boolean(textIndex);
   $('indexRows').hidden = !textIndex;
   $('indexPreview').hidden = !textIndex;
+  $('productPreview').hidden = !productIndex;
   $('backdrops').hidden = Boolean(textIndex);
   $('feature').hidden=page!=='home';
   $('detail').hidden=!reading;
@@ -291,34 +357,33 @@ async function render() {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (textIndex) {
-    renderTextIndex(textIndex);
-    $('scene').scrollTop = 0;
-  }
+  if (textIndex) renderTextIndex(textIndex);
+  $('scene').scrollTop = 0;
   if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i));}
   const trigger=$('detail').querySelector('.viewStudy');
   if(trigger) trigger.onclick=()=>{const section=$('detail').querySelector('.caseBody');section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});section.querySelector('button').focus({preventScroll:true})};
   $('detail').scrollTop=0;
   document.title = (i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense';
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if (tuning && !paused && !reduced.matches) {
+    $('crtTuning').animate([
+      {opacity: 0},
+      {opacity: .65, offset: .18},
+      {opacity: 0}
+    ], {duration: 150});
+  }
   hovering=false;schedule();
 }
 const mode = $('mode');
 const holdDuration = 750;
 mode.style.setProperty('--hold-duration', holdDuration + 'ms');
-let holdTimer, holdPointer;
+let holdTimer, holdPointer, tuningTarget;
 
 function toggleView() {
   mode.classList.add('tuned');
   setTimeout(() => mode.classList.remove('tuned'), 180);
-  if (!paused && !reduced.matches) {
-    $('crtTuning').animate([
-      {transform: 'translateY(-26px)', opacity: 0},
-      {transform: 'translateY(45vh)', opacity: .65, offset: .45},
-      {transform: 'translateY(100vh)', opacity: 0}
-    ], {duration: 720, easing: 'ease-in-out'});
-  }
-  location.hash = page === 'research' ? 'home' : 'research';
+  tuningTarget = page === 'research' ? 'home' : 'research';
+  location.hash = tuningTarget;
 }
 
 function cancelHold() {
