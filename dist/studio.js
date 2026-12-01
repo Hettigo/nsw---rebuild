@@ -12,27 +12,27 @@ const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
 const presentation = {
   colab: {
     image: 'media/colab-studio.webp',
-    caption: 'Plan work around milestones, discuss tasks in context, and keep a signed log of team decisions.'
+    caption: 'CoLab helps teams manage projects. Plan milestones, assign tasks, share files, and record decisions.'
   },
   nsqr: {
-    caption: 'Create branded QR codes, change their destinations after printing, and track scans by time, country, and device.'
+    caption: 'NSQR creates branded QR codes with links you can edit after printing. Track scans by time, location, and device.'
   },
   vault: {
     image: 'media/vault-platter.webp',
     backdrop: 'vault-disk-template',
-    caption: 'Encrypt files on your device and control who can open them with access policies.'
+    caption: 'Vault encrypts files on your device before storing them online. Set rules for who can access each file.'
   },
   presence: {
-    caption: 'See attendance as people check in, control access to each session, and export records by session or date range.'
+    caption: 'Presence tracks attendance in real time through QR check-ins. Control who can check in and export attendance records.'
   },
   'lipd-hub': {
     image: 'media/lipd-hub-monitor.webp?v=3',
     backdrop: 'lipid-monitor-template',
     tagline: 'A clearer view of lipid data',
-    caption: 'Identify patterns in lipid profiles, coordinate referrals, and prepare data for research.'
+    caption: 'Lipd Hub helps healthcare teams spot patterns in cholesterol and other lipid test results, manage referrals, and export research data.'
   },
   aes: {
-    caption: 'Use AI to score essays consistently and give students actionable feedback at scale.'
+    caption: 'AES uses AI to score essays and give students feedback on argument, structure, and grammar.'
   }
 };
 const image = i => presentation[slug(i)]?.image ?? 'media/' + i + '.jpg';
@@ -163,6 +163,16 @@ const textIndexes = {
   information: {
     title: 'Information',
     entries: [{title: 'Contact us', summary: ['Contact details coming soon.']}]
+  },
+  'in-development': {
+    title: 'In development',
+    entries: [{
+      title: 'Circles',
+      summary: [
+        'Circles is a private group space for universities, labs, and research teams.',
+        'Members can join by invitation, set up a profile, and share updates in a group feed.'
+      ]
+    }]
   }
 };
 const stackedIndex = matchMedia('(max-width: 760px)');
@@ -349,7 +359,7 @@ async function render() {
   $('backdrops').hidden = Boolean(textIndex);
   $('feature').hidden=page!=='home';
   $('detail').hidden=!reading;
-  $('mode').hidden=reading || page==='products' || page==='information';
+  $('mode').hidden=reading || productIndex || (Boolean(textIndex) && page !== 'research');
   $('modeLabel').textContent = page === 'research' ? 'Hold for index' : 'Hold for Researches';
   $('mode').setAttribute('aria-label', page === 'research' ? 'Return to selected products' : 'Open Research');
   $('listTitle').textContent = textIndex?.title ?? (page === 'products' ? 'Product index' : 'Selected products');
@@ -363,7 +373,7 @@ async function render() {
   const trigger=$('detail').querySelector('.viewStudy');
   if(trigger) trigger.onclick=()=>{const section=$('detail').querySelector('.caseBody');section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});section.querySelector('button').focus({preventScroll:true})};
   $('detail').scrollTop=0;
-  document.title = (i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense';
+  document.title = ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   if (tuning && !paused && !reduced.matches) {
     $('crtTuning').animate([
