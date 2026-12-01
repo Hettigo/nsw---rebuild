@@ -1,10 +1,10 @@
 const products = [
   ['coLab', 'Collaboration', 'Keep project decisions beside the work they shape.', 'A team can trace a task back to its milestone, discussion and signed decision. Guests can join an individual project.', 'colab'],
-  ['NSQR', 'Campaign tools', 'Change where a printed QR code takes people.', 'Edit the destination of a branded code and review when, where and how people scan it.', 'nsqr'],
+  ['NSQR', 'QR tools', 'Change where a printed QR code takes people.', 'Edit the destination of a branded code and review when, where and how people scan it.', 'nsqr'],
   ['Vault', 'File security', 'Encrypt a file before it leaves your device.', 'Vault stores encrypted files and manifests. Access policies govern how a team shares its files.', 'vault'],
   ['Presence', 'Attendance', 'Watch a register fill as people arrive.', 'QR check-ins update a session roster as attendees enter. Organisers can export the record for a session or date range.'],
   ['Lipd Hub', 'Health research', 'Connect lipid patterns with referral decisions.', 'A workspace for reviewing lipid metabolism patterns, coordinating referrals and preparing data for research.'],
-  ['AES', 'Assessment', 'Read an essay alongside structured feedback.', 'AI-assisted scoring helps educators review written work at scale and give students consistent feedback.']
+  ['AES', 'Educational assessment', 'Read an essay alongside structured feedback.', 'AI-assisted scoring helps educators review written work at scale and give students consistent feedback.']
 ];
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,10 +12,10 @@ const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
 const presentation = {
   colab: {
     image: 'media/colab-studio.webp',
-    caption: 'CoLab helps teams manage projects. Plan milestones, assign tasks, share files, and record decisions.'
+    caption: 'CoLab brings everything your team needs to manage a project into one workspace. Plan milestones, assign tasks, and track progress with help from a built-in AI project assistant. Hold meetings, chat with teammates, take notes, and store files alongside the work they belong to.'
   },
   nsqr: {
-    caption: 'NSQR creates branded QR codes with links you can edit after printing. Track scans by time, location, and device.'
+    caption: 'Change where a printed QR code sends people and track scans by day, country, and device.'
   },
   vault: {
     image: 'media/vault-platter.webp',
@@ -77,6 +77,19 @@ products.forEach(([name, category], i) => {
   $('thumbnails').append(makeLink(i,'thumb',thumbnail));
 
 });
+const menuPreview = $('menuPreview');
+for (const item of document.querySelectorAll('#thumbnails a, .spotlight, .strip a')) {
+  const link = item.matches('a') ? item : item.querySelector('a');
+  const productSlug = link.hash.slice(3);
+  item.addEventListener('pointerenter', event => {
+    if (!expanded || event.pointerType === 'touch') return;
+    menuPreview.querySelector('strong').textContent = productSlug === 'colab'
+      ? 'Featured product · CoLab' : item.querySelector('span').textContent.split(' / ')[0];
+    menuPreview.querySelector('p').textContent = presentation[productSlug].caption;
+    menuPreview.hidden = false;
+  });
+  item.addEventListener('pointerleave', () => { menuPreview.hidden = true; });
+}
 const lipidReportRows = $('lipid-report-rows');
 const lipidReportPageSize = 12;
 const reportNumber = new Intl.NumberFormat('en');
@@ -255,8 +268,9 @@ function present(i){
   const {caption, tagline} = presentation[productSlug];
   const feature=$('feature');
   feature.href='#p/'+productSlug;
+  feature.querySelector('small').hidden = productSlug !== 'colab';
   feature.querySelector('strong').textContent=products[i][0];
-  feature.querySelector('span').textContent = tagline ?? products[i][2];
+  feature.querySelector('span').textContent = productSlug === 'colab' ? caption : tagline ?? products[i][2];
   const description = $('productDescription');
   if (description.textContent !== caption) description.textContent = caption;
   const openProduct = $('openProduct');
@@ -311,6 +325,7 @@ $('mobileMenu').onclick=()=>{const open=$('sitemap').hidden;menu(false);sitemap(
 function menu(open) {
   sitemap(false);
   if (open) cancelHold();
+  menuPreview.hidden = true;
   expanded=open;
   document.body.classList.toggle('expanded',open);
   $('expand').textContent=open?'Minimize':'Expand';
@@ -336,7 +351,7 @@ async function render() {
   tuningTarget = undefined;
   cancelHold();
   menu(false);
-  const animate=page && !tuning && !reduced.matches && innerWidth>760;
+  const animate=page && target !== 'products' && !tuning && !reduced.matches && innerWidth>760;
   if(animate){
     const exit=$('scene').animate([{opacity:1},{opacity:0,filter:'blur(14px)',transform:'translateY(-14px)'}],{duration:520,easing:'ease-in',fill:'forwards'});
     await exit.finished;exit.cancel();
