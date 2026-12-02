@@ -211,17 +211,10 @@ const textIndexes = {
     ]
   },
   information: {
-    title: 'Contact Us'
+    title: 'Connect'
   },
   'in-development': {
-    title: 'In development',
-    entries: [{
-      title: 'Circles',
-      summary: [
-        'Circles is a private group space for universities, labs, and research teams.',
-        'Members can join by invitation, set up a profile, and share updates in a group feed.'
-      ]
-    }]
+    title: 'In development'
   }
 };
 const stackedIndex = matchMedia('(max-width: 760px)');
@@ -435,16 +428,20 @@ async function render() {
   const productIndex = page === 'products';
   const textIndex = Object.hasOwn(textIndexes, page) ? textIndexes[page] : null;
   document.body.classList.toggle('research',page==='research');
+  document.body.classList.toggle('development', page === 'in-development');
   document.body.classList.toggle('catalogue', productIndex || Boolean(textIndex));
   document.body.classList.toggle('product-index', productIndex);
   document.body.classList.toggle('text-index', Boolean(textIndex));
   const contactPage = page === 'information';
+  const developmentPage = page === 'in-development';
+  $('developmentPage').hidden = !developmentPage;
   $('contactCard').hidden = !contactPage;
+  $('connectProfiles').hidden = !contactPage;
   $('indexPreview').querySelector('.indexPreview-card').hidden = contactPage;
-  $('listing').hidden = reading || contactPage;
+  $('listing').hidden = reading || developmentPage;
   $('rows').hidden = Boolean(textIndex);
-  $('indexRows').hidden = !textIndex;
-  $('indexPreview').hidden = !textIndex;
+  $('indexRows').hidden = !textIndex || contactPage;
+  $('indexPreview').hidden = !textIndex || developmentPage;
   $('productPreview').hidden = !productIndex;
   $('backdrops').hidden = Boolean(textIndex);
   $('feature').hidden=page!=='home';
@@ -457,7 +454,7 @@ async function render() {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (textIndex && !contactPage) renderTextIndex(textIndex);
+  if (textIndex && !contactPage && !developmentPage) renderTextIndex(textIndex);
   $('scene').scrollTop = 0;
   if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i));}
   const trigger=$('detail').querySelector('.viewStudy');
@@ -525,3 +522,33 @@ let phrase=0;
 setInterval(()=>{if(paused||expanded||document.hidden)return;const next=phrases[++phrase%phrases.length];let n=0;const id=setInterval(()=>{n+=2;$('phrase').textContent=next.slice(0,n)+next.slice(n).replace(/\S/g,()=>String.fromCharCode(65+Math.floor(Math.random()*26)));if(n>=next.length)clearInterval(id)},32)},6400);
 window.addEventListener('hashchange',render);
 motion();select(0);render();
+
+const connectRequest = $('connectRequest');
+connectRequest.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = connectRequest.querySelector('button');
+  if (button.disabled) return;
+  button.disabled = true;
+  const status = $('requestStatus');
+  status.textContent = 'Sending…';
+  const payload = {
+    name: $('requestName').value.trim(),
+    email: $('requestEmail').value.trim(),
+    subject: $('requestSubject').value.trim(),
+    message: $('requestMessage').value.trim()
+  };
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok || result.ok !== true) throw new Error(result.error || 'Could not send.');
+    status.textContent = 'Message received.';
+    connectRequest.reset();
+  } catch (error) {
+    status.textContent = 'Could not confirm delivery. Your message is still here.';
+  } finally {
+    button.disabled = false;
+  }
+});

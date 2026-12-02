@@ -1,11 +1,48 @@
 """Serve the product studio locally. Run with python3 dev.py."""
 import argparse
+import json
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
 class DevelopmentHandler(SimpleHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != "/api/contact":
+            self.send_error(404)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 32768 or self.headers.get_content_type() != "application/json":
+                self.send_error(400)
+                return
+            payload = json.loads(self.rfile.read(size))
+            if not isinstance(payload, dict) or not all(
+                isinstance(payload.get(key), str) and payload[key].strip()
+                for key in ("name", "email", "subject", "message")
+            ):
+                self.send_error(400)
+                return
+            request = Request("https://www.neurasense.io/api/contact",
+                              data=json.dumps(payload).encode(),
+                              headers={"Content-Type": "application/json"})
+            with urlopen(request, timeout=15) as response:
+                data = response.read()
+                code = response.status
+        except (ValueError, UnicodeError):
+            self.send_error(400)
+            return
+        except HTTPError as error:
+            code, data = error.code, error.read()
+        except (URLError, TimeoutError):
+            code, data = 502, b'{"error":"Contact service unavailable"}'
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(data)
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
