@@ -691,3 +691,71 @@ body.research #indexPreviewSource {
   }
 
 }
+
+.contact-card {
+  width: min(100%, 620px);
+  padding: clamp(14px, 1.7vw, 24px);
+  line-height: 1.5;
+}
+.contact-card h1, .contact-card dl, .contact-card dd { margin: 0; }
+.contact-card h1 { margin-bottom: 1.5em; }
+.contact-card dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #bbb;
+}
+.contact-card a { text-decoration: underline; text-underline-offset: 2px; }
+.contact-card a[href^="mailto:"] { text-transform: none; overflow-wrap: anywhere; }
+.contact-card p { border-top: 1px solid #bbb; margin: 0; padding-top: 12px; }
+@media (max-width: 760px) {
+  .contact-card dl > div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+body.research #indexPreview { align-content: start; }
+body.research .indexPreview-card { padding: var(--summary-padding); }
+#paperMark {
+  margin-left: auto;
+  background-image: url("media/research-wordmarks.png");
+  background-repeat: no-repeat;
+  background-size: 267px 320px;
+  filter: grayscale(1) invert(1) contrast(1.2);
+  opacity: .72;
+  mix-blend-mode: screen;
+}
+#paperMark[data-publication="arXiv"] { width: 95px; height: 35px; background-position: -130px -73px; }
+#paperMark[data-publication="PLOS ONE"] { width: 168px; height: 33px; background-position: -52px -144px; }
+#paperMark[data-publication="BMC Medical Education"] { width: 150px; height: 50px; background-position: -72px -212px; }
+#paperTitle { margin: 2rem 0 1rem; font: inherit; text-transform: uppercase; }
+body.research #indexPreviewSummary { padding: 0; text-transform: none; max-width: 68ch; }
+body.research #indexPreviewAuthors { padding: 1.5em 0 .75em; text-transform: none; }
+body.research #indexPreviewSource { padding: 0; }
+
+body:not(.research) .researchOnly { display: none; }
+body.research #indexPreview { align-content: safe center; background: transparent; }
+body.research .indexPreview-card {
+  position: relative;
+  background: #000;
+  color: #f5f4ef;
+  border: 0;
+  border-radius: 0;
+  padding: clamp(18px, 2vw, 34px);
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+#paperKind { color: #b1d2bf; }
+#paperTitle { margin: 1rem 0 .65rem; line-height: 1.4; font-weight: 600; }
+body.research #indexPreviewAuthors { padding: 0 0 .75rem; color: #b5bdb8; text-transform: uppercase; }
+.paperFacts { display: grid; gap: 12px; margin: 1.2rem 0; }
+#paperMetadata { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20ch), 1fr)); gap: 12px 18px; margin: 0; }
+#paperMetadata dt { color: #b5bdb8; }
+#paperMetadata dd { margin: 3px 0 0; }
+body.research #indexPreviewSummary { text-transform: uppercase; }
+.paperResults { border-top: 1px solid #36403a; margin-top: 1.2rem; padding-top: 1rem; }
+.paperResults h3 { font: inherit; margin: 0 0 .6rem; }
+.paperResults ul { list-style: none; padding: 0; margin: 0; }
+.paperResults li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.paperResults strong { color: #b1d2bf; }
+#paperSample:empty { display: none; }
+#paperRelated { margin: 1rem 0; }

@@ -73,10 +73,14 @@ products.forEach(([name, category], i) => {
   };
   $('rows').append(row);
   $('roster').append(makeLink(i,'pair','<span>'+name+'</span><span>'+category+'</span>'));
+});
+
+for (const productSlug of ['vault', 'lipd-hub', 'nsqr', 'presence', 'aes']) {
+  const i = products.findIndex((_, index) => slug(index) === productSlug);
+  const [name, category] = products[i];
   const thumbnail = '<img alt="" src="'+image(i)+'"><span>'+name+' / '+category+'</span>';
   $('thumbnails').append(makeLink(i,'thumb',thumbnail));
-
-});
+}
 const menuPreview = $('menuPreview');
 for (const item of document.querySelectorAll('#thumbnails a, .spotlight, .strip a')) {
   const link = item.matches('a') ? item : item.querySelector('a');
@@ -84,7 +88,7 @@ for (const item of document.querySelectorAll('#thumbnails a, .spotlight, .strip 
   item.addEventListener('pointerenter', event => {
     if (!expanded || event.pointerType === 'touch') return;
     menuPreview.querySelector('strong').textContent = productSlug === 'colab'
-      ? 'Featured product · CoLab' : item.querySelector('span').textContent.split(' / ')[0];
+      ? 'Featuring · CoLab' : item.querySelector('span').textContent.split(' / ')[0];
     menuPreview.querySelector('p').textContent = presentation[productSlug].caption;
     menuPreview.hidden = false;
   });
@@ -139,43 +143,75 @@ const textIndexes = {
         title: 'Aligning large language models for clinical tasks',
         authors: 'Supun Manathunga and Isuru Hettigoda',
         summary: [
-          'The authors proposed a method called expand–guess–refine to adapt large language models for medical question answering. It combines instruction tuning with techniques that guide the model at the time of the question.',
-          'In a preliminary evaluation, the method answered 70.63% of a subset of USMLE questions correctly.'
+          'How much additional training does a language model need to answer medical exam questions? The researchers developed expand–guess–refine, a method that combines training on instructions with examples and reasoning prompts supplied when the model answers a question.',
+          'The approach was designed to limit the amount of training data and the number of model parameters that need updating. In a preliminary test, the model answered 70.63% of questions correctly on a subset of the US Medical Licensing Examination dataset.'
         ],
-        url: 'https://arxiv.org/abs/2309.02884'
+        publication: 'arXiv',
+        url: 'https://arxiv.org/abs/2309.02884',
+        fullTitle: "Aligning large language models for clinical tasks",
+        kind: "Preprint",
+        date: "September 2023",
+        reference: "arXiv:2309.02884",
+        related: "Clinical AI alignment",
+        findings: [["USMLE subset accuracy", "70.63%"]]
       },
       {
         title: 'AI-assisted scoring for short-answer questions',
         authors: 'H. M. T. W. Seneviratne and S. S. Manathunga',
         summary: [
-          'The researchers gave a language model short-answer responses from a pharmacology course along with the instructors’ scoring rubrics. The model scored each answer against those criteria and generated feedback.',
+          'The researchers tested whether GPT-4 could grade short written answers from a pharmacology course using the same criteria as the examiners. They supplied model answers and a marking rubric. The tool identified relevant parts of each response, assigned marks and gave feedback. Its final mark was the average of five runs.',
           'Across 30 answers, the model’s scores correlated with scores from two independent examiners at 0.93 and 0.96. The evaluation covered a single course.'
         ],
-        url: 'https://link.springer.com/article/10.1186/s12909-025-07718-2'
+        publication: 'BMC Medical Education',
+        url: 'https://link.springer.com/article/10.1186/s12909-025-07718-2',
+        fullTitle: "Artificial intelligence assisted automated short answer question scoring tool shows high correlation with human examiner markings",
+        kind: "Peer-reviewed article",
+        date: "5 August 2025",
+        reference: "10.1186/s12909-025-07718-2",
+        related: "AES",
+        issue: "25(1), 1146",
+        institution: "University of Peradeniya",
+        findings: [["Correlation with examiner 1", "0.93"], ["Correlation with examiner 2", "0.96"]]
       },
       {
         title: 'Retrieval and summarisation in medical education',
         authors: 'S. S. Manathunga and Y. A. Illangasekara',
         summary: [
-          'The authors describe how a language model can retrieve relevant passages from a curated collection of medical education material when answering a question.',
-          'They also propose a method for summarising large, unstructured documents. It uses representative vectors to select passages, then generates a summary from the selected material.'
+          'This paper examines how educators can give a language model access to a chosen set of teaching materials. When a student asks a question, a retrieval system finds relevant passages and supplies them to the model. Educators can update the source collection without retraining the model.',
+          'They also propose a method for summarising large, unstructured documents. It represents passages numerically, selects examples that reflect the content of the document, and uses those extracts to generate a shorter account.'
         ],
-        url: 'https://arxiv.org/abs/2308.00479'
+        publication: 'arXiv',
+        url: 'https://arxiv.org/abs/2308.00479',
+        fullTitle: "Retrieval augmented generation and representative vector summarization for large unstructured textual data in medical education",
+        kind: "Preprint",
+        date: "August 2023",
+        reference: "arXiv:2308.00479",
+        related: "Retrieval-augmented generation",
+        findings: [["Build time", "Index document passages"], ["Query time", "Retrieve relevant passages"]]
       },
       {
         title: 'Sisu Athwala: Personalised feedback for medical students',
         authors: 'Thilanka Seneviratne, Supun Manathunga, Wathsala Idirisingha, Kosala Somaratne, Kosala Marambe and Udaya Dangahadeniya',
         summary: [
-          'The researchers built a feedback tool for medical undergraduates preparing for exams. It used a curated knowledge base and students’ self-evaluations to tailor guidance on exam questions, study habits and stress management.',
+          'Sisu Athwala gives medical students individual feedback as they prepare for multiple-choice exams. It used a curated knowledge base and students’ self-evaluations to tailor guidance on exam questions, study habits and stress management.',
           'All 15 expert mentors who evaluated the tool agreed it identified strengths and areas to improve. In the student survey, 92% found its stress-management guidance helpful.'
         ],
-        url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0336154'
+        publication: 'PLOS ONE',
+        url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0336154',
+        fullTitle: "Artificial intelligence based personalized student feedback system 'Sisu Athwala' to enhance exam performance of medical undergraduates",
+        kind: "Peer-reviewed article",
+        date: "4 December 2025",
+        reference: "10.1371/journal.pone.0336154",
+        related: "Retrieval-augmented generation",
+        issue: "20(12), e0336154",
+        institution: "University of Peradeniya",
+        findings: [["Identified strengths and weaknesses", "100%"], ["Provided actionable plans", "90%"], ["Found stress guidance helpful", "92%"], ["Found study guidance useful", "60%"]],
+        sample: "15 expert counsellors evaluated the feedback. 25 students reported on its usefulness."
       }
     ]
   },
   information: {
-    title: 'Information',
-    entries: [{title: 'Contact us', summary: ['Contact details coming soon.']}]
+    title: 'Contact Us'
   },
   'in-development': {
     title: 'In development',
@@ -190,6 +226,35 @@ const textIndexes = {
 };
 const stackedIndex = matchMedia('(max-width: 760px)');
 let selectedPaper = 0;
+
+function renderPaperDetails(paper) {
+  $('paperKind').textContent = paper.kind;
+  const fields = [
+    ['Publication', [paper.publication, paper.issue].filter(Boolean).join(' · ')],
+    [paper.kind === 'Preprint' ? 'Submitted' : 'Published', paper.date],
+    ['Institution', paper.institution],
+    [paper.kind === 'Preprint' ? 'arXiv ID' : 'DOI', paper.reference]
+  ];
+  $('paperMetadata').replaceChildren(...fields.filter(([, value]) => value).map(([label, value]) => {
+    const group = document.createElement('div');
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = value;
+    group.append(term, detail);
+    return group;
+  }));
+  $('paperResultsHeading').textContent = paper.reference === 'arXiv:2308.00479' ? 'Method' : 'Reported study results';
+  $('paperResults').replaceChildren(...paper.findings.map(([label, value]) => {
+    const row = document.createElement('li');
+    const result = document.createElement('strong');
+    result.textContent = value;
+    row.append(label, result);
+    return row;
+  }));
+  $('paperSample').textContent = paper.sample ?? '';
+  $('paperRelated').textContent = (paper.related === 'AES' ? 'Related product · ' : 'Related capability · ') + paper.related;
+}
 
 function renderTextIndex(index) {
   const preview = $('indexPreview');
@@ -227,8 +292,15 @@ function renderTextIndex(index) {
     if (index === textIndexes.research) selectedPaper = i;
     rows[i].classList.toggle('active', rows.length > 1);
     rows[i].setAttribute('aria-pressed', 'true');
-    const {title, authors, summary, url} = index.entries[i];
+    const {title, authors, summary, url, publication} = index.entries[i];
     preview.setAttribute('aria-label', title);
+    $('paperTitle').hidden = !publication;
+    $('paperTitle').textContent = index.entries[i].fullTitle ?? title;
+    if (publication) renderPaperDetails(index.entries[i]);
+    const mark = $('paperMark');
+    mark.hidden = !publication;
+    mark.dataset.publication = publication ?? '';
+    mark.setAttribute('aria-label', publication ?? '');
     $('indexPreviewAuthors').textContent = authors ?? '';
     $('indexPreviewAuthors').hidden = !authors;
     summaryText.replaceChildren(...summary.map(text => {
@@ -366,7 +438,10 @@ async function render() {
   document.body.classList.toggle('catalogue', productIndex || Boolean(textIndex));
   document.body.classList.toggle('product-index', productIndex);
   document.body.classList.toggle('text-index', Boolean(textIndex));
-  $('listing').hidden = reading;
+  const contactPage = page === 'information';
+  $('contactCard').hidden = !contactPage;
+  $('indexPreview').querySelector('.indexPreview-card').hidden = contactPage;
+  $('listing').hidden = reading || contactPage;
   $('rows').hidden = Boolean(textIndex);
   $('indexRows').hidden = !textIndex;
   $('indexPreview').hidden = !textIndex;
@@ -382,7 +457,7 @@ async function render() {
     if (link.hash === '#' + page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  if (textIndex) renderTextIndex(textIndex);
+  if (textIndex && !contactPage) renderTextIndex(textIndex);
   $('scene').scrollTop = 0;
   if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i));}
   const trigger=$('detail').querySelector('.viewStudy');
