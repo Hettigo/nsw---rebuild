@@ -312,6 +312,7 @@ function renderTextIndex(index) {
 }
 function schedule() {
   clearTimeout(timer);
+  binaryRain.update(page === 'information', !paused && !expanded && !document.hidden);
   const running = page==='home' && !expanded && !paused && !hovering && !document.hidden;
   [...$('rows').children].forEach((el,i)=>el.classList.toggle('running',running && i===selected));
   if(running) timer=setTimeout(()=>select((selected+1)%products.length),8000);
@@ -333,7 +334,6 @@ function present(i){
   const {caption, tagline} = presentation[productSlug];
   const feature=$('feature');
   feature.href='#p/'+productSlug;
-  feature.querySelector('small').hidden = productSlug !== 'colab';
   feature.querySelector('strong').textContent=products[i][0];
   feature.querySelector('span').textContent = productSlug === 'colab' ? caption : tagline ?? products[i][2];
   const description = $('productDescription');
@@ -437,11 +437,12 @@ async function render() {
   $('developmentPage').hidden = !developmentPage;
   $('contactCard').hidden = !contactPage;
   $('connectProfiles').hidden = !contactPage;
+  if (contactPage) $('studioContact').open = true;
   $('indexPreview').querySelector('.indexPreview-card').hidden = contactPage;
-  $('listing').hidden = reading || developmentPage;
+  $('listing').hidden = reading || developmentPage || contactPage;
   $('rows').hidden = Boolean(textIndex);
   $('indexRows').hidden = !textIndex || contactPage;
-  $('indexPreview').hidden = !textIndex || developmentPage;
+  $('indexPreview').hidden = !textIndex || developmentPage || contactPage;
   $('productPreview').hidden = !productIndex;
   $('backdrops').hidden = Boolean(textIndex);
   $('feature').hidden=page!=='home';
@@ -522,6 +523,7 @@ let phrase=0;
 setInterval(()=>{if(paused||expanded||document.hidden)return;const next=phrases[++phrase%phrases.length];let n=0;const id=setInterval(()=>{n+=2;$('phrase').textContent=next.slice(0,n)+next.slice(n).replace(/\S/g,()=>String.fromCharCode(65+Math.floor(Math.random()*26)));if(n>=next.length)clearInterval(id)},32)},6400);
 window.addEventListener('hashchange',render);
 motion();select(0);render();
+
 
 const connectRequest = $('connectRequest');
 connectRequest.addEventListener('submit', async event => {
