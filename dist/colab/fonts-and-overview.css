@@ -1,0 +1,17 @@
+@font-face{font-family:__Inter_8b3a0b;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:__JetBrains_Mono_6d24ac;src:url(jetbrains-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}#overview{background:#f6f5ef;color:#191b1a;text-transform:uppercase;font:12px/1.65 "SFMono-Regular",Menlo,Consolas,monospace}
+.overview-layout {
+  width: min(1328px, calc(100% - 2 * clamp(16px, 4vw, 56px)));
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(18ch, 24%) 1fr;
+  gap: clamp(24px, 4vw, 56px);
+}
+.overview-layout h1 { font: inherit; }
+.overview-layout p { max-width: 76ch; margin: 0 0 1.2em; }
+.overview-layout p:last-child { margin: 0; }
+
+@media (max-width: 760px) {
+  .overview-layout { grid-template-columns: 1fr; gap: 18px; }
+  .overview-layout p { line-height: 1.7; }
+  .overview-lead { display: block; color: #f8f8f5; margin-bottom: .65em; }
+}

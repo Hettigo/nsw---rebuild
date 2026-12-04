@@ -1,0 +1,76 @@
+:root, :host {
+  --studio-background: #090b0c;
+  --studio-ink: #d9dcda;
+  --studio-rule: #414544;
+  --studio-font: "SFMono-Regular", Menlo, Consolas, monospace;
+  --studio-lines: repeating-linear-gradient(to bottom, transparent 0 3px, #ffffff04 3px 4px);
+}
+
+body, #main > section, #main #pricing, #overview, .studio-foot {
+  background-color: var(--studio-background);
+  background-image: var(--studio-lines);
+  background-attachment: fixed;
+}
+
+#overview, .studio-foot {
+  color: var(--studio-ink);
+  font: 400 11.5px/1.5 var(--studio-font);
+  text-transform: uppercase;
+  border-color: var(--studio-rule);
+}
+
+@scope (#main) to ([class*="appScene"]) {
+  :scope:is(#main) :is(h1, h2, h3, h4, p, li, th, td, a, small, b, strong, summary, label, legend, button, span) {
+    color: var(--studio-ink);
+    font: 400 11.5px/1.5 var(--studio-font);
+    text-transform: uppercase;
+    letter-spacing: normal;
+  }
+
+  :scope:is(#main) :is(article, details, summary, fieldset, label, table, th, td, li, .btn, .chip,
+            [class*="tableWrap"], [class*="finderResult"], [class*="planFinder"]) {
+    background: transparent;
+    border-color: var(--studio-rule);
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  :scope:is(#main) :is(.btn, .link-muted) {
+    padding: 4px 0;
+    min-height: 0;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  :scope:is(#main) svg { color: var(--studio-ink); }
+  :scope:is(#main) label:has(input:checked) { outline: 1px solid var(--studio-ink); }
+  :scope:is(#main) :is(a, summary, label:has(input)):focus-visible,
+  :scope:is(#main) label:has(input:focus-visible) { outline: 2px solid #ef8246; outline-offset: 2px; }
+}
+
+main > #overview {
+  min-height: var(--overview-height, 100svh);
+  display: grid;
+  align-items: center;
+}
+#communication { padding-top: clamp(24px, 3vw, 44px); }
+@media (min-width: 761px) {
+  #communication > .shell {
+    width: min(1328px, calc(100% - 2 * clamp(16px, 4vw, 56px)));
+    max-width: none;
+    padding-inline: 0;
+  }
+  #communication [class*="appScene"] { width: 100%; margin-inline: 0; }
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  #communication { --entry-offset: 80px; }
+  #academic { --entry-offset: -80px; }
+  .awaiting-entry { opacity: 0; translate: var(--entry-offset) 0; }
+  .entered-view { animation: colab-window-entry 520ms cubic-bezier(.22, .61, .36, 1); }
+  @keyframes colab-window-entry {
+    from { opacity: 0; translate: var(--entry-offset) 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}

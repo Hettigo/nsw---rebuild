@@ -403,15 +403,22 @@ function menu(open) {
 }
 $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
-function caseContent(i) {
-  const [name,category,title,story,path]=products[i];
+function productHero(i) {
+  const [name,category]=products[i];
   const tagline = presentation[slug(i)]?.tagline;
   const heroTagline = tagline ? '<p class="productTagline">' + tagline + '</p>' : '';
-  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<button class="viewStudy">Explore workflow</button></div></div><article class="caseBody"><small>About '+name+'</small><h2>'+title+'</h2><p>'+story+'</p><a href="https://www.neurasense.io/'+(path||'products')+'">Explore product</a><a href="#p/'+slug((i+1)%products.length)+'">Next product</a><a href="#products">Product index</a></article>';
+  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<button class="viewStudy">Explore workflow</button></div></div>';
 }
+function caseContent(i) {
+  const [name,,title,story,path]=products[i];
+  return productHero(i) + '<article class="caseBody"><small>About '+name+'</small><h2>'+title+'</h2><p>'+story+'</p><a href="https://www.neurasense.io/'+(path||'products')+'">Explore product</a><a href="#p/'+slug((i+1)%products.length)+'">Next product</a><a href="#products">Product index</a></article>';
+}
+let colabLayoutObserver;
 async function render() {
   const token=++transition;
-  const target=location.hash.slice(1)||'home';
+  const route = location.hash.slice(1) || 'home';
+  const showColabPricing = route === 'p/colab/pricing';
+  const target = showColabPricing ? 'p/colab' : route;
   const tuning = target === tuningTarget;
   tuningTarget = undefined;
   cancelHold();
@@ -425,6 +432,7 @@ async function render() {
   page=target==='gallery'?'research':target;
   const i=products.findIndex((_,n)=>target==='p/'+slug(n));
   const reading = i >= 0;
+  const colabPage = target === 'p/colab';
   const productIndex = page === 'products';
   const textIndex = Object.hasOwn(textIndexes, page) ? textIndexes[page] : null;
   document.body.classList.toggle('research',page==='research');
@@ -457,10 +465,46 @@ async function render() {
   }
   if (textIndex && !contactPage && !developmentPage) renderTextIndex(textIndex);
   $('scene').scrollTop = 0;
-  if(i>=0){select(i);$('detail').innerHTML=caseContent(i);$('detail').querySelector('.caseBody h2').after(studyPanel(i));}
+  const detail = $('detail');
+  detail.onscroll = null;
+  colabLayoutObserver?.disconnect();
+  $('shell').style.removeProperty('--colab-card-offset');
+  document.body.classList.remove('colab-content-open');
+  if (reading) select(i);
+  if (colabPage) {
+    const frame = document.createElement('iframe');
+    frame.className = 'colab-product';
+    frame.title = 'coLab product page';
+    frame.src = showColabPricing ? 'colab/index.html#pricing' : 'colab/index.html';
+    detail.innerHTML = productHero(i);
+    detail.append(frame);
+    const shell = $('shell');
+    const card = shell.querySelector('.primary');
+    function alignCard() {
+      const overviewTop = frame.offsetTop - detail.scrollTop;
+      const restingBottom = card.offsetTop + card.offsetHeight;
+      const offset = Math.min(0, Math.max(0, overviewTop) - restingBottom);
+      shell.style.setProperty('--colab-card-offset', offset + 'px');
+      document.body.classList.toggle('colab-content-open', overviewTop <= 0);
+    }
+    detail.onscroll = alignCard;
+    colabLayoutObserver = new ResizeObserver(alignCard);
+    colabLayoutObserver.observe(card);
+    colabLayoutObserver.observe(detail);
+    alignCard();
+    detail.querySelector('.viewStudy').onclick = () => {
+      detail.scrollTo({top: frame.offsetTop, behavior: reduced.matches ? 'instant' : 'smooth'});
+      frame.focus({preventScroll:true});
+    };
+  } else if (reading) {
+    detail.innerHTML = caseContent(i);
+    detail.querySelector('.caseBody h2').after(studyPanel(i));
+  } else {
+    detail.replaceChildren();
+  }
   const trigger=$('detail').querySelector('.viewStudy');
-  if(trigger) trigger.onclick=()=>{const section=$('detail').querySelector('.caseBody');section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});section.querySelector('button').focus({preventScroll:true})};
-  $('detail').scrollTop=0;
+  if(trigger && !colabPage) trigger.onclick=()=>{const section=$('detail').querySelector('.caseBody');section.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});section.querySelector('button').focus({preventScroll:true})};
+  detail.scrollTop = 0;
   document.title = ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   if (tuning && !paused && !reduced.matches) {

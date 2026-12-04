@@ -52,7 +52,8 @@ const binaryRain = (() => {
     const progress = rising ? phase / 3 : (phase - 3) / 5;
     const eased = progress ** 2 * (3 - 2 * progress);
     const low = seconds < 3 ? 0 : .25;
-    return rising ? low + (.63 - low) * eased : .63 - .38 * eased;
+    const peak = .5;
+    return rising ? low + (peak - low) * eased : peak - (peak - low) * eased;
   }
 
   function draw() {
