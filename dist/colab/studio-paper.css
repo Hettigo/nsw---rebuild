@@ -3,13 +3,30 @@
   --studio-ink: #d9dcda;
   --studio-rule: #414544;
   --studio-font: "SFMono-Regular", Menlo, Consolas, monospace;
-  --studio-lines: repeating-linear-gradient(to bottom, transparent 0 3px, #ffffff04 3px 4px);
 }
 
 body, #main > section, #main #pricing, #overview, .studio-foot {
   background-color: var(--studio-background);
-  background-image: var(--studio-lines);
-  background-attachment: fixed;
+  background-image: none;
+}
+
+#main > #overview {
+  background-image: radial-gradient(ellipse at 58% 37%, #2d3031, #17191a 42%, var(--studio-background) 79%);
+  padding-block: clamp(40px, 7vw, 100px);
+}
+
+#main #overview .overview-lead {
+  display: block;
+  max-width: 21ch;
+  margin-bottom: .5em;
+  color: #f3f3ef;
+  font: 450 clamp(32px, 4.3vw, 64px)/1.06 "__Inter_8b3a0b", Arial, sans-serif;
+  letter-spacing: -.055em;
+  text-transform: none;
+}
+
+#main [class*="appScene"] {
+  box-shadow: 0 0 clamp(36px, 5vw, 80px) clamp(4px, 1vw, 18px) #a2abb423;
 }
 
 #overview, .studio-foot {

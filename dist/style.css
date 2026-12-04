@@ -342,8 +342,16 @@ body.product-index:not(.paused) .shot {
   gap: 6px;
 }
 
-.productHero .viewStudy {
-  justify-self: start;
+.productActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+}
+
+.productActions a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .mast nav a[aria-current="page"], #sitemap a[aria-current="page"] {

@@ -15,9 +15,11 @@ const presentation = {
     caption: 'CoLab brings everything your team needs to manage a project into one workspace. Plan milestones, assign tasks, and track progress with help from a built-in AI project assistant. Hold meetings, chat with teammates, take notes, and store files alongside the work they belong to.'
   },
   nsqr: {
+    publicPage: 'https://www.neurasense.io/nsqr',
     caption: 'Change where a printed QR code sends people and track scans by day, country, and device.'
   },
   vault: {
+    publicPage: 'https://www.neurasense.io/vault',
     image: 'media/vault-platter.webp',
     backdrop: 'vault-disk-template',
     caption: 'Vault encrypts files on your device before storing them online. Set rules for who can access each file.'
@@ -405,9 +407,16 @@ $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
 function productHero(i) {
   const [name,category]=products[i];
-  const tagline = presentation[slug(i)]?.tagline;
+  const productSlug = slug(i);
+  const {tagline, publicPage} = presentation[productSlug];
   const heroTagline = tagline ? '<p class="productTagline">' + tagline + '</p>' : '';
-  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<button class="viewStudy">Explore workflow</button></div></div>';
+  let productLink = '';
+  if (publicPage) {
+    productLink = '<a href="' + publicPage + '">Visit ' + name + ' product page ↗</a>';
+  } else if (productSlug !== 'colab') {
+    productLink = '<a href="#information/access/' + encodeURIComponent(name) + '">Request ' + name + ' access</a>';
+  }
+  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<div class="productActions"><button class="viewStudy">Explore workflow</button>'+productLink+'</div></div></div>';
 }
 let productLayoutObserver;
 async function render() {
