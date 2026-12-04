@@ -848,7 +848,7 @@ body.research #indexPreviewSummary { text-transform: uppercase; }
   }
 }
 
-body:not(.expanded) #shell { translate: 0 var(--colab-card-offset, 0px); }
-body.colab-content-open #shell { visibility: hidden; }
-body.colab-content-open :is(.top, footer, .crt-screen) { display: none; }
-.colab-product { display: block; width: 100%; height: 100%; border: 0; background: #090b0c; }
+body:not(.expanded) #shell { translate: 0 var(--product-card-offset, 0px); }
+body.product-content-open #shell { visibility: hidden; }
+body.product-content-open :is(.top, footer, .crt-screen) { display: none; }
+.product-page { display: block; width: 100%; height: 100%; border: 0; background: #090b0c; }

@@ -1,0 +1,114 @@
+<div id="cl-field">
+<style>
+#cl-field{--paper:#f5f3eb;--ink:#18211d;--accent:#ae3f20;--line:#cbcfc3;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,"Helvetica Neue",Arial,sans-serif;container-type:inline-size;color-scheme:light}
+#cl-field *{box-sizing:border-box}
+#cl-field :is(h1,h2,h3,p,figure){margin:0}
+#cl-field button{font:inherit;cursor:pointer}
+#cl-field .wrap{padding-inline:clamp(18px,4.5cqw,55px)}
+#cl-field header,#cl-field footer,#cl-field .bar,#cl-field .caption,#cl-field .person{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#cl-field header{height:66px;border-bottom:1px solid var(--line)}
+#cl-field .brand{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:650;letter-spacing:-2px}
+#cl-field .mark{width:25px;height:25px;display:inline-block;background:repeating-linear-gradient(0deg,var(--accent) 0 3px,transparent 3px 5px);border-radius:60% 16% 60% 16%;transform:rotate(-22deg)}
+#cl-field .mono{font:11px/1.5 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.075em}
+#cl-field .link{border:0;background:none;color:inherit;padding:10px 0;text-decoration:underline;text-underline-offset:5px}
+#cl-field .hero{display:grid;grid-template-columns:46% 54%;align-items:center;padding-block:35px 32px}
+#cl-field h1{font-size:clamp(54px,7.5cqw,92px);line-height:.94;letter-spacing:-.075em;font-weight:530;margin:24px 0 22px}
+#cl-field .intro{max-width:34ch;color:#435149;font-size:clamp(15px,1.7cqw,19px)}
+#cl-field .action{border:0;background:var(--ink);color:var(--paper);border-radius:4px;padding:12px 17px;margin-top:22px}
+#cl-field .field{position:relative;isolation:isolate;margin-left:2%;background:radial-gradient(#c7cbbf .8px,transparent .9px) 0 0/12px 12px;border-block:1px solid var(--line)}
+#cl-field canvas{display:block;width:100%;height:auto}
+#cl-field .field .caption{padding:9px 2px;background:var(--paper);border-top:1px solid var(--line);color:#475048}
+#cl-field .demo{background:#18221f;color:#f5f3eb;padding-block:32px 38px}
+#cl-field .sectionhead{display:flex;align-items:end;justify-content:space-between;margin-bottom:20px;gap:12px}
+#cl-field h2{font-size:clamp(30px,4.4cqw,52px);font-weight:480;letter-spacing:-.055em;line-height:1.05;margin:7px 0 0}
+#cl-field .demo .mono{color:#ccd4c5}
+#cl-field .device{display:flex;border:1px solid #6e7971;border-radius:5px;padding:3px}
+#cl-field .device button{color:#cfd9cf;background:transparent;border:0;border-radius:3px;padding:7px 10px;font-size:12px}
+#cl-field .device [aria-pressed=true]{background:#e3e6d8;color:#1c251e}
+#cl-field .screen{background:#f2f2ea;color:var(--ink);border-radius:8px;overflow:hidden;width:100%;margin:auto}
+#cl-field .bar{padding:12px 16px;border-bottom:1px solid #d6d8cb;font-size:12px}
+#cl-field .bar strong{font-weight:600}
+#cl-field .avatar{display:inline-grid;place-items:center;background:#d8e3d0;color:#29382a;border-radius:50%;width:27px;height:27px;font-size:12px;font-weight:600}
+#cl-field .workarea{display:grid;grid-template-columns:1.25fr 1fr}
+#cl-field .desk{background:#dce0d7;padding:24px;display:grid;place-items:center}
+#cl-field .paper{width:100%;max-width:425px;padding:23px;background:#fffdf5;box-shadow:0 2px 7px #13211518}
+#cl-field .paper .mono,#cl-field .thread .mono{color:#586359}
+#cl-field h3{font:normal 30px/1.04 Georgia,serif;letter-spacing:-.055em;margin:9px 0}
+#cl-field .paper canvas{background:#f1f1e5;margin:12px 0 6px}
+#cl-field .paper figcaption{font:12px/1.4 Georgia,serif}
+#cl-field .thread{padding:24px;align-self:center}
+#cl-field .person{justify-content:flex-start;margin:16px 0 6px;font-size:13px}
+#cl-field .thread p{font-size:15px;line-height:1.45;max-width:39ch}
+#cl-field .thread .action{background:var(--accent);color:white}
+#cl-field .thread h3{font:550 24px/1.12 Inter,Arial,sans-serif;letter-spacing:-.04em}
+#cl-field .trace{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font:12px/1.5 ui-monospace,monospace;color:#c3cabe;margin-top:15px}
+#cl-field .trace b{color:#ffc3a8;font-weight:500}
+#cl-field .screen.mobile{max-width:350px;border:5px solid #454f48;border-radius:22px}
+#cl-field .screen.mobile .workarea{grid-template-columns:1fr}
+#cl-field .screen.mobile .desk{padding:14px}
+#cl-field .screen.mobile .paper{padding:14px}
+#cl-field .screen.mobile .paper canvas{max-height:100px;object-fit:contain}
+#cl-field footer{padding-block:16px;color:#51594e}
+@container(max-width:630px){#cl-field .hero{grid-template-columns:1fr;gap:22px;padding-top:25px}#cl-field .field{margin:0}#cl-field .field canvas{max-height:250px;object-fit:contain}#cl-field h1{margin:14px 0}#cl-field .workarea{grid-template-columns:1fr}#cl-field .sectionhead{align-items:start;flex-direction:column}#cl-field .desk,#cl-field .thread{padding:17px}#cl-field header{height:54px}#cl-field .intro{max-width:42ch}}
+@media(pointer:coarse){#cl-field button{min-height:44px}}
+</style>
+<header class="wrap"><span class="brand"><i class="mark"></i>coLab</span><button class="link jump">Workspace demo ↘</button></header>
+<section class="hero wrap"><div><span class="mono">Neurasense / Project workspace</span><h1>Review work<br>in context.</h1><p class="intro">Discuss a draft, mark the part that needs attention, and give the next task an owner.</p><button class="action jump">Try a project review &nbsp; ↘</button></div>
+<figure class="field"><canvas width="720" height="500" data-field role="img" aria-label="Illustrated terrain survey with closely spaced contour lines and a review pin on the east ridge"></canvas><figcaption class="caption mono"><span>East ridge survey</span><span>Fig. 02</span></figcaption></figure></section>
+<section class="demo wrap"><div class="sectionhead"><div><span class="mono">Interactive project preview</span><h2>The methods review</h2></div><div class="device" aria-label="Preview layout"><button aria-pressed="true" data-device="desktop">Desktop</button><button aria-pressed="false" data-device="mobile">Mobile</button></div></div>
+<div class="screen"><div class="bar"><strong>Field Studies &nbsp; / &nbsp; Methods review</strong><span class="avatar" aria-label="Isuru">I</span></div><div class="workarea"><div class="desk"><article class="paper"><span class="mono">Working paper · v3</span><h3>East ridge survey</h3><figure><canvas width="600" height="210" data-plan role="img" aria-label="A contour map showing pin A on the east ridge"></canvas><figcaption>Fig. 2. Sampling transect across the east ridge.</figcaption></figure></article></div><div class="thread" aria-live="polite"></div></div></div>
+<div class="trace" aria-label="Review progress"></div></section><footer class="wrap mono"><span>coLab</span><span>Neurasense Product Studio</span></footer>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('cl-field');
+ const height=(x,y)=>Math.exp(-((x-.10)**2/.42+(y+.13)**2/.49))* (.68+.16*Math.sin(x*4.7+y*3.1)+.12*Math.sin(y*6.2-x*2.8))+ .38*Math.exp(-((x+.55)**2/.19+(y-.45)**2/.18));
+ function annotation(ctx,x,y,label){
+   ctx.fillStyle='#a13a1e';ctx.fillRect(x-3,y-3,6,6);ctx.strokeStyle='#a13a1e';ctx.lineWidth=1.5;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+19,y-30);ctx.lineTo(x+72,y-30);ctx.stroke();
+   ctx.font='bold 15px monospace';ctx.fillText(label,x+23,y-36);
+ }
+ const terrain=root.querySelector('[data-field]').getContext('2d');
+ function project(x,y){return [359+x*194+y*133,316-x*50+y*71-height(x,y)*227]}
+ for(let j=0;j<=100;j++){
+   const y=-1+j/50;
+   terrain.beginPath();
+   for(let i=0;i<=140;i++){const [a,b]=project(-1+i/70,y);if(i===0)terrain.moveTo(a,b);else terrain.lineTo(a,b)}
+   terrain.strokeStyle=j%9===0?'#232d21':'#54674d';terrain.lineWidth=j%9===0?2:1.2;terrain.stroke();
+ }
+ annotation(terrain,...project(.41,-.04),'PIN A');
+ const plan=root.querySelector('[data-plan]').getContext('2d');
+ for(let j=0;j<=47;j++){
+   const y=-1+j/23.5;plan.beginPath();
+   for(let i=0;i<=120;i++){const x=-1+i/60,a=i*5,b=56+j*3.3-height(x,y)*83;if(!i)plan.moveTo(a,b);else plan.lineTo(a,b)}
+   plan.strokeStyle=j%6===0?'#5f7353':'#91a284';plan.stroke();
+ }
+ annotation(plan,423,99,'A');
+ const panel=root.querySelector('.thread'), screen=root.querySelector('.screen');
+ const stages=['Pinned comment','Team reply','Project task'];
+ const views=[
+ '<span class="mono">Pin A / Figure 2</span><div class="person"><span class="avatar">S</span><strong>Supun</strong> · Reviewer</div><p>What was the distance between samples on the east ridge? Please add it to the caption.</p>',
+ '<span class="mono">Pin A / Thread</span><div class="person"><span class="avatar">I</span><strong>Isuru</strong> · Project member</div><p>We sampled every 20 metres. I’ll update Figure 2 before the methods review.</p>',
+ '<span class="mono">Project task / To do</span><h3>Add the sample spacing to Figure 2</h3><p>Update the caption to specify 20 metres between samples.</p><div class="person"><span class="avatar">I</span><strong>Isuru</strong> · Assignee</div><p>Source · Figure 2, pin A</p>'];
+ const actions=['Read team reply →','Create project task →','Replay review ↺'];
+ let step=0,device='desktop';
+ function render(){
+   panel.innerHTML=views[step]+'<button class="action advance">'+actions[step]+'</button>';
+   root.querySelector('.trace').innerHTML=stages.map((s,i)=>i===step?'<b aria-current="step">'+s+'</b>':s).join(' <span aria-hidden="true">→</span> ');
+   screen.classList.toggle('mobile',device==='mobile');
+   root.querySelectorAll('[data-device]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===device)));
+ }
+ function restore(state){step=[0,1,2].includes(state?.step)?state.step:0;device=state?.device==='mobile'?'mobile':'desktop';render()}
+ restore(window.openai?.widgetState);
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)});
+ root.addEventListener('click',e=>{
+   const button=e.target.closest('button');if(!button)return;
+   if(button.classList.contains('jump')){root.querySelector('.demo').scrollIntoView({block:'start'});panel.querySelector('button').focus({preventScroll:true});return}
+   if(button.dataset.device)device=button.dataset.device;
+   else if(button.classList.contains('advance'))step=(step+1)%3;
+   render();
+   if(button.classList.contains('advance'))panel.querySelector('button').focus({preventScroll:true});
+   window.openai?.setWidgetState?.({modelContent:{step,device},privateContent:null})?.catch(()=>{});
+ });
+})();
+</script>

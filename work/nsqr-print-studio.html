@@ -1,0 +1,80 @@
+<style>
+#nsqr-proof{--violet:#7c3aed;--paper:#f4f1e9;--ink:#20201e;container-type:inline-size;background:var(--paper);color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif}
+#nsqr-proof *{box-sizing:border-box}
+#nsqr-proof :is(h1,h2,p,figure){margin:0}
+#nsqr-proof .rail,#nsqr-proof figcaption,#nsqr-proof .micro{font:11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.075em}
+#nsqr-proof .rail{display:flex;align-items:center;gap:20px;padding:15px 4%;border-bottom:1px solid #aaa69d}
+#nsqr-proof .rail b{font:bold 15px Arial;letter-spacing:-.06em;text-transform:lowercase}
+#nsqr-proof .rail span{border-left:1px solid #aaa69d;padding-left:20px}
+#nsqr-proof .intro{padding:28px 4% 24px;display:flex;align-items:end;justify-content:space-between;gap:20px}
+#nsqr-proof h1{font:bold clamp(66px,11cqw,118px)/.85 Arial;letter-spacing:-.09em}
+#nsqr-proof h1 em{color:var(--violet);font-style:normal}
+#nsqr-proof .intro p{max-width:235px;font-size:18px;line-height:1.2;letter-spacing:-.035em}
+#nsqr-proof .bench{display:grid;grid-template-columns:1.15fr 1fr;margin:0 4% 0;border:1px solid #a7a298}
+#nsqr-proof figcaption{padding:9px 14px;border-bottom:1px solid #a7a298;background:#e8e5dc}
+#nsqr-proof .print{background:#ccc9c1;border-right:1px solid #a7a298}
+#nsqr-proof .mount{padding:23px 10%;background:repeating-linear-gradient(110deg,transparent 0 3px,#00000003 3px 4px)}
+#nsqr-proof .poster{position:relative;isolation:isolate;overflow:hidden;min-height:305px;background:var(--violet);color:#fff7e9;padding:19px 20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:2px 4px 8px #21162c40;transform:rotate(-2deg)}
+#nsqr-proof .poster::before{content:"";position:absolute;z-index:-1;width:120%;height:145%;right:-61%;top:-3%;border-radius:50%;transform:rotate(32deg);background:repeating-radial-gradient(ellipse at center,#c9abff 0 2%,transparent 2.4% 5%);}
+#nsqr-proof .poster h2{font:500 clamp(47px,7.2cqw,76px)/.86 Arial;letter-spacing:-.09em;color:inherit}
+#nsqr-proof .ticket{display:flex;align-items:end;justify-content:space-between;gap:8px}
+#nsqr-proof .ticket span{background:#312049;padding:5px 7px;color:white}
+#nsqr-proof canvas{width:67px;height:67px;image-rendering:pixelated}
+#nsqr-proof .editor{padding:22px clamp(15px,3cqw,36px);display:grid;align-content:center;gap:14px;min-height:350px}
+#nsqr-proof .editor fieldset{margin:0;padding:0;border:0}
+#nsqr-proof legend{padding:0 0 7px}
+#nsqr-proof .options{display:flex;gap:4px}
+#nsqr-proof button{cursor:pointer;margin:0;border:1px solid #99958e;border-radius:0;padding:9px 12px;background:transparent;color:var(--ink);font:inherit}
+#nsqr-proof button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#nsqr-proof .screen{border:1px solid #a7a298;background:#fcfaf5;min-height:165px}
+#nsqr-proof .address{background:#e8e5dc;padding:7px 12px;border-bottom:1px solid #a7a298;text-transform:none}
+#nsqr-proof .result{padding:16px}
+#nsqr-proof .result h2{font:500 29px/1.05 Arial;letter-spacing:-.055em;margin:5px 0 9px}
+#nsqr-proof .result .micro{color:#6230ae}
+#nsqr-proof .result p:last-child{font-size:14px}
+#nsqr-proof .end{display:flex;gap:24px;padding:13px 4%;color:#55534d}
+@container(max-width:570px){#nsqr-proof .intro{align-items:start;flex-direction:column;gap:12px}#nsqr-proof .intro p{max-width:290px}#nsqr-proof .bench{grid-template-columns:1fr}#nsqr-proof .print{border:0}#nsqr-proof .poster{min-height:245px}#nsqr-proof .editor{min-height:0}#nsqr-proof .mount{padding:16px 12%}}
+</style>
+<section id="nsqr-proof" aria-label="NSQR product page preview">
+<header class="rail"><b>neurasense</b><span>Product studio / QR tools</span></header>
+<div class="intro"><h1>NS<em>QR</em></h1><p>Change where a printed QR code takes people.</p></div>
+<div class="bench">
+<figure class="print"><figcaption>Printed poster</figcaption><div class="mount"><div class="poster"><span class="micro">Colombo / 14 August</span><h2>Open<br>Studio</h2><div class="ticket"><span class="micro">Exhibitions<br>&amp; talks</span><canvas width="148" height="148" role="img" aria-label="Sample printed QR code"></canvas></div></div></div></figure>
+<figure><figcaption>Destination preview</figcaption><div class="editor">
+<fieldset><legend class="micro">Send scans to</legend><div class="options"><button type="button" aria-pressed="true">Invitation</button><button type="button" aria-pressed="false">Programme</button></div></fieldset>
+<div class="screen" aria-live="polite"><div class="address micro">studio.example/invite</div><div class="result"><p class="micro">Open Studio / Colombo</p><h2>You're invited.</h2><p>Visit the studios on 14 August. Doors open at 10 am.</p></div></div>
+</div></figure></div>
+<div class="end micro"><span>Product index</span><span>Privacy</span><span>Legal</span></div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('nsqr-proof');
+ const buttons=[...root.querySelectorAll('button')];
+ const destinations=[
+  ['invite',"You're invited.",'Visit the studios on 14 August. Doors open at 10 am.'],
+  ['programme','Friday programme','10 am · Open studios　 /　 2 pm · Artist talks']
+ ];
+ function show(index){
+  const item=destinations[index];
+  root.querySelector('.address').textContent='studio.example/'+item[0];
+  root.querySelector('.result h2').textContent=item[1];
+  root.querySelector('.result p:last-child').textContent=item[2];
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ }
+ function restore(state){show(state?.modelContent?.destination==='programme'?1:0)}
+ restore(window.openai?.widgetState);
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)});
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  show(i);
+  window.openai?.setWidgetState?.({modelContent:{destination:destinations[i][0]}})?.catch(()=>{});
+ });
+ const rows=["1111111011101111101111111","1000001011100110001000001","1011101010110011101011101","1011101011010110001011101","1011101000000011101011101","1000001010011100101000001","1111111010101010101111111","0000000001001011000000000","1100111000011000000101111","1101000101101101110011010","1000011010010001100111100","1010100000101000010000110","0111111100111001011001111","1100000001010011010010010","0010011101011011000111100","0010110110011000000110110","1100001111101001111111100","0000000010010110100010000","1111111000110010101010000","1000001010110010100011101","1011101011000010111111100","1011101001010011011100111","1011101000011111011001010","1000001011101011000111110","1111111010011001001000111"];
+ const canvas=root.querySelector('canvas');
+ const side=(rows.length+8)*4;
+ canvas.width=canvas.height=side;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,side,side);
+ ctx.fillStyle='#20162a';
+ rows.forEach((row,y)=>[...row].forEach((bit,x)=>{if(bit==='1')ctx.fillRect((x+4)*4,(y+4)*4,4,4)}));
+})();
+</script>
