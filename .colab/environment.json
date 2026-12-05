@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "runtimes": {
+    "python": "3.11"
+  },
+  "smoke": [
+    {
+      "name": "stdlib imports",
+      "run": "python -c 'import argparse, functools, http.server, pathlib; from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer; print(\"ok\")'"
+    },
+    {
+      "name": "dev server help",
+      "run": "python dev.py --help"
+    },
+    {
+      "name": "dev server serves dist",
+      "run": "python dev.py --port 8799 & SRV=$!; sleep 3; python -c \"import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8799/'); assert r.status==200 and r.headers.get('Cache-Control')=='no-store'; assert len(r.read())>0; print('ok')\"; RC=$?; kill $SRV; exit $RC"
+    }
+  ],
+  "data": [],
+  "lock": null
+}
