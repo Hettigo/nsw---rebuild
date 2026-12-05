@@ -192,6 +192,24 @@ for (const id of ['communication', 'academic']) {
   }
   entranceObserver.observe(scene);
 }
+const comparisonScroll = productRoot.getElementById('comparison-scroll');
+const comparisonHint = productRoot.getElementById('comparison-hint');
+function updateComparisonHint() {
+  const overflows = comparisonScroll.scrollWidth > comparisonScroll.clientWidth + 1;
+  comparisonHint.hidden = !overflows;
+  if (overflows) {
+    comparisonScroll.tabIndex = 0;
+    comparisonScroll.setAttribute('aria-describedby', comparisonHint.id);
+  } else {
+    comparisonScroll.removeAttribute('tabindex');
+    comparisonScroll.removeAttribute('aria-describedby');
+  }
+}
+const comparisonObserver = new ResizeObserver(updateComparisonHint);
+comparisonObserver.observe(comparisonScroll);
+comparisonObserver.observe(comparisonScroll.querySelector('table'));
+updateComparisonHint();
+
 function targetSection(){
   const id=location.hash.slice(1);
   pricingHost.hidden=id!=='pricing';

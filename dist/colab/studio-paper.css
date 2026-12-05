@@ -91,3 +91,62 @@ main > #overview {
     to { opacity: 1; translate: 0 0; }
   }
 }
+
+.studio-embedded body, .studio-embedded #main > #overview {
+  background: transparent;
+}
+.studio-embedded #overview-heading { place-self: start; }
+
+@media (max-width: 760px) {
+  :is(#communication, #academic, #previews) [class*="chatEditorialCopy__"] {
+    order: -1;
+  }
+  #main [class*="appScene"] {
+    width: min(100%, 320px);
+    margin-inline: auto;
+    border-radius: 36px;
+  }
+  #main [class*="appWindow"] {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    aspect-ratio: 9 / 19;
+    padding: 24px 0 14px;
+    border: 5px solid #252729;
+    border-radius: 36px;
+    background: #efefeb;
+    box-shadow: 0 0 0 1px #757676;
+  }
+  #main [class*="appWindow"]::before,
+  #main [class*="appWindow"]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    border-radius: 12px;
+    background: #151617;
+    pointer-events: none;
+  }
+  #main [class*="appWindow"]::before { width: 54px; height: 14px; top: 6px; }
+  #main [class*="appWindow"]::after { width: 70px; height: 3px; bottom: 5px; }
+  #main [class*="appViewport"] { aspect-ratio: auto; min-height: 0; }
+  #main [class*="screenCanvas"] { width: 100%; height: 100%; transform: none; }
+  #main :is([class*="editorialChatDemo"], [class*="academicScreen"]) { grid-template-columns: minmax(0, 1fr); }
+  #main :is([class*="agentChatSidebar"], [class*="academicSidebar"]) { display: none; }
+  #main [class*="agentChatHeader__"] { grid-template-columns: 30px minmax(0, 1fr); }
+  #main [class*="agentChatHeaderActions"] { grid-column: 2; }
+  #main [class*="agentChatHeaderActions"] :is(span, button) { font-size: .62rem; }
+  #main [class*="chatMessage__"] p { font-size: .75rem; line-height: 1.45; }
+  #main [class*="academicEditor__"] code { font-size: .65rem; line-height: 1.5; }
+  #main [class*="hostedPreviewBar"] > span { display: none; }
+  #main [class*="academicWorkspace"] { grid-template: auto 1fr 1fr / minmax(0, 1fr); }
+  #main [class*="academicEditor__"] { overflow: auto; border-bottom: 1px solid #e3e4e8; }
+  #main [class*="hostedPreviewPage"] nav { grid-template-columns: 1fr auto; }
+  #main [class*="hostedPreviewPage"] nav span { display: none; }
+  #main [class*="annotationComment"] { left: auto; right: 8px; max-width: calc(100% - 16px); }
+}
+
+#comparison-hint { margin: 2rem 0 .6rem; }
+#comparison-hint span { margin-right: .4em; }
+#comparison-hint:not([hidden]) + #comparison-scroll { margin-top: 0; }
+#comparison-scroll:focus-visible { outline: 2px solid var(--studio-ink); outline-offset: 2px; }

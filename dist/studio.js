@@ -28,12 +28,14 @@ const presentation = {
     caption: 'Presence tracks attendance in real time through QR check-ins. Control who can check in and export attendance records.'
   },
   'lipd-hub': {
+    purpose: 'We developed Lipd Hub to help healthcare teams review patterns in cholesterol and other lipid test results, coordinate referrals, and prepare data for research.',
     image: 'media/lipd-hub-monitor.webp?v=3',
     backdrop: 'lipid-monitor-template',
     tagline: 'A clearer view of lipid data',
     caption: 'Lipd Hub helps healthcare teams spot patterns in cholesterol and other lipid test results, manage referrals, and export research data.'
   },
   aes: {
+    purpose: 'We developed AES to help educators score essays consistently and give students feedback on their arguments, structure, and grammar.',
     caption: 'AES uses AI to score essays and give students feedback on argument, structure, and grammar.'
   }
 };
@@ -408,15 +410,15 @@ $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(f
 function productHero(i) {
   const [name,category]=products[i];
   const productSlug = slug(i);
-  const {tagline, publicPage} = presentation[productSlug];
+  const {tagline, publicPage, purpose} = presentation[productSlug];
   const heroTagline = tagline ? '<p class="productTagline">' + tagline + '</p>' : '';
   let productLink = '';
   if (publicPage) {
     productLink = '<a href="' + publicPage + '">Visit ' + name + ' product page ↗</a>';
-  } else if (productSlug !== 'colab') {
+  } else if (!purpose && productSlug !== 'colab') {
     productLink = '<a href="#information/access/' + encodeURIComponent(name) + '">Request ' + name + ' access</a>';
   }
-  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<div class="productActions"><button class="viewStudy">Explore workflow</button>'+productLink+'</div></div></div>';
+  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<div class="productActions"><button class="viewStudy">'+(purpose ? 'Request access' : 'Explore workflow')+'</button>'+productLink+'</div></div></div>';
 }
 let productLayoutObserver;
 async function render() {
@@ -478,31 +480,64 @@ async function render() {
   productLayoutObserver?.disconnect();
   $('shell').style.removeProperty('--product-card-offset');
   document.body.classList.remove('product-content-open');
-  if (reading) select(i);
+  const colabReading = target === 'p/colab';
+  document.body.classList.toggle('colab-reading', colabReading);
   if (reading) {
-    const frame = document.createElement('iframe');
-    frame.className = 'product-page';
-    frame.title = products[i][0] + ' product page';
-    frame.src = slug(i) + '/index.html' + (showColabPricing ? '#pricing' : '');
+    select(i);
+    const purpose = presentation[slug(i)].purpose;
     detail.innerHTML = productHero(i);
-    detail.append(frame);
+    let overview;
+    if (purpose) {
+      const [name, category] = products[i];
+      const content = $('accessProductPage').content.cloneNode(true);
+      content.querySelector('small').textContent = category;
+      content.querySelector('h1').textContent = name;
+      content.querySelector('p').textContent = purpose;
+      content.querySelector('.productName').textContent = name;
+      const form = content.querySelector('form');
+      form.elements.namedItem('subject').value = name + ' access request';
+      form.elements.namedItem('message').placeholder = 'How would you use ' + name + '?';
+      form.addEventListener('submit', submitRequest);
+      overview = content.firstElementChild;
+      overview.tabIndex = -1;
+    } else {
+      overview = document.createElement('iframe');
+      overview.className = colabReading ? 'product-page colab-page' : 'product-page';
+      overview.title = products[i][0] + ' product page';
+      overview.src = slug(i) + '/index.html' + (showColabPricing ? '#pricing' : '');
+    }
+    detail.append(overview);
     const shell = $('shell');
     const card = shell.querySelector('.primary');
     function alignCard() {
-      const overviewTop = frame.offsetTop - detail.scrollTop;
+      const overviewTop = overview.offsetTop - detail.scrollTop;
+      if (colabReading) {
+        const heading = overview.contentDocument?.getElementById('overview-heading');
+        const textOffset = heading?.getBoundingClientRect().top ?? 0;
+        const progress = (detail.clientHeight - overviewTop) / (detail.clientHeight + textOffset);
+        document.body.style.setProperty('--colab-glass', Math.min(1, Math.max(0, progress)));
+      }
       const restingBottom = card.offsetTop + card.offsetHeight;
       const offset = Math.min(0, Math.max(0, overviewTop) - restingBottom);
       shell.style.setProperty('--product-card-offset', offset + 'px');
       document.body.classList.toggle('product-content-open', overviewTop <= 0);
     }
+    if (colabReading) overview.addEventListener('load', () => {
+      overview.contentDocument.documentElement.classList.add('studio-embedded');
+      alignCard();
+    }, {once: true});
     detail.onscroll = alignCard;
     productLayoutObserver = new ResizeObserver(alignCard);
     productLayoutObserver.observe(card);
     productLayoutObserver.observe(detail);
     alignCard();
     detail.querySelector('.viewStudy').onclick = () => {
-      detail.scrollTo({top: frame.offsetTop, behavior: reduced.matches ? 'instant' : 'smooth'});
-      frame.focus({preventScroll:true});
+      const focusTarget = colabReading ? overview.contentDocument?.getElementById('overview-heading') : overview;
+      if (focusTarget) {
+        if (colabReading) focusTarget.tabIndex = -1;
+        focusTarget.focus({preventScroll: true});
+      }
+      detail.scrollTo({top: overview.offsetTop, behavior: reduced.matches ? 'instant' : 'smooth'});
     };
 
   } else {
@@ -573,19 +608,20 @@ window.addEventListener('hashchange',render);
 motion();select(0);render();
 
 
-const connectRequest = $('connectRequest');
-connectRequest.addEventListener('submit', async event => {
+$('connectRequest').addEventListener('submit', submitRequest);
+async function submitRequest(event) {
+  const form = event.currentTarget;
   event.preventDefault();
-  const button = connectRequest.querySelector('button');
+  const button = form.querySelector('button');
   if (button.disabled) return;
   button.disabled = true;
-  const status = $('requestStatus');
+  const status = form.querySelector('output');
   status.textContent = 'Sending…';
   const payload = {
-    name: $('requestName').value.trim(),
-    email: $('requestEmail').value.trim(),
-    subject: $('requestSubject').value.trim(),
-    message: $('requestMessage').value.trim()
+    name: form.elements.namedItem('name').value.trim(),
+    email: form.elements.namedItem('email').value.trim(),
+    subject: form.elements.namedItem('subject').value.trim(),
+    message: form.elements.namedItem('message').value.trim()
   };
   try {
     const response = await fetch('/api/contact', {
@@ -595,10 +631,10 @@ connectRequest.addEventListener('submit', async event => {
     const result = await response.json();
     if (!response.ok || result.ok !== true) throw new Error(result.error || 'Could not send.');
     status.textContent = 'Message received.';
-    connectRequest.reset();
+    form.reset();
   } catch (error) {
     status.textContent = 'Could not confirm delivery. Your message is still here.';
   } finally {
     button.disabled = false;
   }
-});
+}

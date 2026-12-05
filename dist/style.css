@@ -820,13 +820,13 @@ body.research #indexPreviewSummary { text-transform: uppercase; }
   padding-bottom: 12px;
 }
 .requestActions button { text-decoration: underline; text-underline-offset: 3px; }
-#connectRequest { display: grid; grid-template-columns: 8ch 1fr; align-items: baseline; gap: 10px 16px; }
-#connectRequest :is(input, textarea) {
+.requestForm { display: grid; grid-template-columns: 8ch 1fr; align-items: baseline; gap: 10px 16px; }
+.requestForm :is(input, textarea) {
   min-width: 0; width: 100%; padding: 6px; font: inherit; color: inherit;
   border: 0; border-bottom: 1px solid #747b76; border-radius: 0; background: transparent;
 }
-#connectRequest textarea { border: 1px solid #747b76; resize: vertical; }
-.requestActions, #requestStatus { grid-column: 2; }
+.requestForm textarea { border: 1px solid #747b76; resize: vertical; }
+.requestActions, .requestForm output { grid-column: 2; }
 .requestActions button { padding: 8px 0; }
 #contactCard :focus-visible { outline: 2px solid #ef8246; outline-offset: -2px; }
 @media (max-width: 760px) {
@@ -834,8 +834,8 @@ body.research #indexPreviewSummary { text-transform: uppercase; }
   .contactBody { padding: 16px 4px; }
   #studioContact { width: 100%; }
   #studioContact summary { min-height: 44px; }
-  #connectRequest { gap: 8px; }
-  #connectRequest :is(input, textarea) { font-size: 16px; }
+  .requestForm { gap: 8px; }
+  .requestForm :is(input, textarea) { font-size: 16px; }
 }
 
 #connectProfiles { display: flex; margin-left: auto; column-gap: inherit; }
@@ -860,3 +860,43 @@ body:not(.expanded) #shell { translate: 0 var(--product-card-offset, 0px); }
 body.product-content-open #shell { visibility: hidden; }
 body.product-content-open :is(.top, footer, .crt-screen) { display: none; }
 .product-page { display: block; width: 100%; height: 100%; border: 0; background: #090b0c; }
+
+.accessProductPage {
+  min-height: 100%;
+  align-content: center;
+  color: var(--paper);
+  color-scheme: dark;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 6vw, 96px);
+  padding: clamp(18px, 3vw, 44px);
+  background: #101212;
+  border-top: 1px solid #747b76;
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .accessProductPage {
+    background: linear-gradient(125deg, #141919d9, #101213bd);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+.accessProductPage > section {
+  padding: clamp(16px, 2vw, 30px);
+  border: 1px solid #ffffff29;
+  border-radius: 4px;
+  background: linear-gradient(140deg, #ffffff0e, #ffffff04);
+  box-shadow: inset 0 1px #ffffff0d;
+}
+.accessProductPage h1 { margin: 8px 0 20px; font-size: clamp(38px, 5vw, 72px); line-height: 1; }
+.accessProductPage p { max-width: 55ch; line-height: 1.55; text-transform: none; }
+.accessProductPage h2 { margin: 0 0 18px; }
+.accessProductPage .requestForm { grid-template-columns: 10ch minmax(0, 1fr); }
+@media (max-width: 760px) {
+  .accessProductPage { grid-template-columns: 1fr; }
+
+}
+
+.product-page.colab-page { background: transparent; }
+body.colab-reading .shot-colab {
+  filter: blur(calc(12px * var(--colab-glass, 0))) brightness(calc(1 - .78 * var(--colab-glass, 0)));
+}

@@ -29,11 +29,11 @@
   <details id="studioContact" open>
     <summary>Write to us <span aria-hidden="true"></span></summary>
     <div class="contactBody">
-    <form id="connectRequest">
-      <label for="requestName">Name</label><input id="requestName" autocomplete="name" maxlength="120" required>
-      <label for="requestEmail">Email</label><input id="requestEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-      <label for="requestSubject">Subject</label><input id="requestSubject" maxlength="120" type="text" required>
-      <label for="requestMessage">Message</label><textarea id="requestMessage" maxlength="4000" rows="5" required></textarea>
+    <form id="connectRequest" class="requestForm">
+      <label for="requestName">Name</label><input id="requestName" name="name" autocomplete="name" maxlength="120" required>
+      <label for="requestEmail">Email</label><input id="requestEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="requestSubject">Subject</label><input id="requestSubject" name="subject" maxlength="120" type="text" required>
+      <label for="requestMessage">Message</label><textarea id="requestMessage" name="message" maxlength="4000" rows="5" required></textarea>
       <div class="requestActions"><button type="submit">Send message</button></div>
       <output id="requestStatus" role="status"></output>
     </form>
@@ -51,7 +51,27 @@
     <p id="indexPreviewAuthors" hidden></p>
     <div id="indexPreviewSource" hidden><a id="indexPreviewLink" target="_blank" rel="noopener noreferrer"><span id="indexLinkLabel">Read full paper</span> <span aria-hidden="true">↗</span></a></div>
   </div>
-</article><section id="detail" hidden></section></main>
+</article><template id="accessProductPage">
+  <article class="accessProductPage">
+    <header>
+      <small></small>
+      <h1></h1>
+      <p></p>
+      <p><span class="productName"></span> is proprietary software. Neurasense owns it and grants access only on request.</p>
+    </header>
+    <section aria-labelledby="productAccessTitle">
+      <h2 id="productAccessTitle">Request access</h2>
+      <form class="requestForm">
+        <input type="hidden" name="subject">
+        <label for="accessName">Name</label><input id="accessName" name="name" autocomplete="name" maxlength="120" required>
+        <label for="accessEmail">Email</label><input id="accessEmail" name="email" type="email" autocomplete="email" required>
+        <label for="accessUse">Intended use</label><textarea id="accessUse" name="message" rows="3" maxlength="4000" required></textarea>
+        <div class="requestActions"><button type="submit">Send access request</button></div>
+        <output role="status"></output>
+      </form>
+    </section>
+  </article>
+</template><section id="detail" hidden></section></main>
 <template id="lipid-monitor-template">
   <div class="lipid-monitor">
     <img alt="">
