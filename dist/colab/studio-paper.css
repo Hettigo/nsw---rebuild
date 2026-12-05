@@ -98,6 +98,65 @@ main > #overview {
 .studio-embedded #overview-heading { place-self: start; }
 
 @media (max-width: 760px) {
+  #main > section {
+    padding-block: clamp(36px, 8vw, 56px) !important;
+  }
+
+  #main > #overview {
+    min-height: var(--overview-height, 100svh);
+    padding-block: clamp(14px, calc(var(--overview-height, 100svh) * .025), 32px) !important;
+    background: var(--studio-background);
+  }
+  .studio-embedded #main > #overview { background: rgb(9 11 12 / 62%); }
+
+  .overview-layout,
+  #main .shell { width: calc(100% - 2 * clamp(16px, 5vw, 32px)); }
+  #overview .overview-layout {
+    --overview-space: clamp(12px, calc((var(--overview-height, 100svh) - 460px) * .08), 30px);
+    max-width: 30rem;
+    gap: var(--overview-space);
+  }
+  #overview #overview-heading {
+    place-self: center;
+    text-align: center;
+  }
+  #main #overview .overview-lead {
+    max-width: 26ch;
+    margin-inline: auto;
+    margin-bottom: var(--overview-space);
+    text-align: center;
+  }
+  #main #overview p {
+    max-width: 56ch;
+    margin: 0 auto;
+    font-family: var(--studio-font);
+    font-size: clamp(.6875rem, calc(var(--overview-height, 100svh) * .0145), .75rem);
+    line-height: clamp(1rem, calc(var(--overview-height, 100svh) * .023), 1.25rem);
+    text-transform: uppercase;
+  }
+  #main #overview p + p { margin-top: var(--overview-space); }
+
+  @scope (#main) to ([class*="appScene"]) {
+    :scope:is(#main) :is(p:not(#overview p), li > strong, article h3, summary, #access .btn) {
+      font-size: .875rem;
+      line-height: 1.55;
+      text-transform: none;
+    }
+
+    :scope:is(#main) :is(summary, #access .btn) {
+      min-height: 44px;
+      align-items: center;
+    }
+  }
+
+  #main #faq [class*="faqGrid"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+  #main #faq [class*="faqGrid"] details { padding: 0 12px; }
+  #main #faq [class*="faqGrid"] p { margin: 0 0 12px; }
+
   :is(#communication, #academic, #previews) [class*="chatEditorialCopy__"] {
     order: -1;
   }
@@ -144,6 +203,18 @@ main > #overview {
   #main [class*="hostedPreviewPage"] nav { grid-template-columns: 1fr auto; }
   #main [class*="hostedPreviewPage"] nav span { display: none; }
   #main [class*="annotationComment"] { left: auto; right: 8px; max-width: calc(100% - 16px); }
+  #main [class*="annotationComposer"] { max-width: calc(100% - 36px); }
+
+  .studio-foot { padding-inline: clamp(16px, 5vw, 32px); }
+  .studio-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .studio-embedded .overview-layout {
+    opacity: var(--overview-reveal, 1);
+    translate: 0 calc(24px * (1 - var(--overview-reveal, 1)));
+    transition: opacity 240ms ease-out, translate 240ms ease-out;
+  }
 }
 
 #comparison-hint { margin: 2rem 0 .6rem; }

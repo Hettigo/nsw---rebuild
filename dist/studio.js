@@ -61,6 +61,17 @@ products.forEach(([name, category], i) => {
     shot.append(artwork);
   } else {
     shot.style.backgroundImage = 'url("' + image(i) + '")';
+    if (productSlug === 'colab') {
+      shot.innerHTML = `
+        <div class="colab-monitor-image" aria-hidden="true">
+          <div class="colab-monitor-chat">
+            <strong>Project chat</strong>
+            <p><b>Maya</b> The preview is ready.</p>
+            <p><b>Sam</b> I left a note on the chart.</p>
+            <p><b>Maya</b> Updated. Ready for review.</p>
+          </div>
+        </div>`;
+    }
   }
   $('backdrops').append(shot);
   const row = makeLink(i, 'row', '<span>'+name+'</span><span>'+category+'</span><span>Live</span>');
@@ -509,13 +520,19 @@ async function render() {
     detail.append(overview);
     const shell = $('shell');
     const card = shell.querySelector('.primary');
+    const mobileColab = colabReading ? matchMedia('(max-width: 760px)') : null;
     function alignCard() {
       const overviewTop = overview.offsetTop - detail.scrollTop;
       if (colabReading) {
         const heading = overview.contentDocument?.getElementById('overview-heading');
         const textOffset = heading?.getBoundingClientRect().top ?? 0;
         const progress = (detail.clientHeight - overviewTop) / (detail.clientHeight + textOffset);
-        document.body.style.setProperty('--colab-glass', Math.min(1, Math.max(0, progress)));
+        const mobileProgress = Math.min(1, Math.max(0, 1 - overviewTop / detail.clientHeight));
+        document.body.style.setProperty('--colab-glass',
+          mobileColab.matches ? mobileProgress : Math.min(1, Math.max(0, progress)));
+        if (mobileColab.matches) {
+          overview.contentDocument?.documentElement.style.setProperty('--overview-reveal', paused ? 1 : mobileProgress);
+        }
       }
       const restingBottom = card.offsetTop + card.offsetHeight;
       const offset = Math.min(0, Math.max(0, overviewTop) - restingBottom);

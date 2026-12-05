@@ -900,3 +900,76 @@ body.product-content-open :is(.top, footer, .crt-screen) { display: none; }
 body.colab-reading .shot-colab {
   filter: blur(calc(12px * var(--colab-glass, 0))) brightness(calc(1 - .78 * var(--colab-glass, 0)));
 }
+
+.colab-monitor-image { display: none; }
+
+@media (max-width: 760px) {
+  body.colab-reading #detail { scroll-snap-type: y mandatory; }
+  body.colab-reading #detail > :is(.productHero, .colab-page) { scroll-snap-align: start; }
+  body.colab-reading #detail > .colab-page { scroll-snap-stop: always; }
+
+  body.colab-reading .shot-colab {
+    --colab-image-width: max(100%, 110svh);
+    background-color: #090b0c;
+    background-repeat: no-repeat;
+    background-size: var(--colab-image-width) auto;
+    filter: blur(calc(18px * var(--colab-glass, 0))) brightness(calc(1 - .62 * var(--colab-glass, 0)));
+  }
+
+  body.colab-reading .shot-colab.on .colab-monitor-image {
+    display: block;
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: var(--colab-image-width);
+    aspect-ratio: 1674 / 940;
+    container-type: inline-size;
+    pointer-events: none;
+  }
+
+  .colab-monitor-chat {
+    position: absolute;
+    inset: 50.2% 36.95% 39.1% 57.45%;
+    overflow: hidden;
+    padding: .14cqw .22cqw;
+    background: #17323d;
+    color: #9fb9c2;
+    font: 400 .38cqw/1.25 "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  .colab-monitor-chat > strong { color: #9bc3d2; }
+  .colab-monitor-chat p {
+    margin: .25cqw 0 0;
+    padding: .12cqw .15cqw;
+    background: #203f4a;
+  }
+  .colab-monitor-chat p b { display: block; color: #abd1dc; }
+
+  body.colab-reading:not(.product-content-open) .shot-colab.on .colab-monitor-chat p {
+    animation: var(--chat-message, colab-monitor-first) 10s linear infinite;
+  }
+  .colab-monitor-chat p:nth-of-type(2) { --chat-message: colab-monitor-second; }
+  .colab-monitor-chat p:nth-of-type(3) { --chat-message: colab-monitor-third; }
+  body:is(.paused, .expanded) .shot-colab .colab-monitor-chat p {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes colab-monitor-first {
+    0%, 5%, 100% { opacity: 0; }
+    8%, 94% { opacity: 1; }
+  }
+  @keyframes colab-monitor-second {
+    0%, 29%, 100% { opacity: 0; }
+    32%, 94% { opacity: 1; }
+  }
+  @keyframes colab-monitor-third {
+    0%, 57%, 100% { opacity: 0; }
+    60%, 94% { opacity: 1; }
+  }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  body.colab-reading:not(.paused) .shot-colab {
+    transition: opacity .8s, scale 9s linear, filter 1.1s ease-out;
+  }
+}
