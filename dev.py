@@ -2,6 +2,7 @@
 import argparse
 import json
 from urllib.error import HTTPError, URLError
+from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -9,6 +10,13 @@ from pathlib import Path
 
 
 class DevelopmentHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        path = Path(unquote(urlsplit(self.path).path))
+        if any(part.startswith(".") and part != ".well-known" for part in path.parts):
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def do_POST(self):
         if self.path != "/api/contact":
             self.send_error(404)
@@ -52,7 +60,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8744)
     options = parser.parse_args()
-    directory = Path(__file__).resolve().parent / "dist"
+    directory = Path(__file__).resolve().parent
     handler = partial(DevelopmentHandler, directory=str(directory))
     with ThreadingHTTPServer(("127.0.0.1", options.port), handler) as server:
         print(f"Neurasense studio at http://127.0.0.1:{server.server_port}/", flush=True)
