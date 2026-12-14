@@ -114,13 +114,18 @@ body.research .mode-dots > :last-child {
   }
 }
 
+/* Keep the CRT effect over the backdrop and beneath the scene content. */
+#scene > :is(#backdrops, .shade) {
+  z-index: -2;
+}
+
 .crt-screen {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: repeating-linear-gradient(to bottom, transparent 0 3px, #0002 3px 4px);
+  background: repeating-linear-gradient(to bottom, transparent 0 4px, rgb(0 0 0 / 5%) 4px 5px);
 }
 
 .crt-interference {
@@ -159,9 +164,9 @@ body.research .mode-dots > :last-child {
 
 @keyframes crt-interference {
   0%, 48% { opacity: 0; transform: translateY(33vh); }
-  49% { opacity: .34; transform: translateY(33.3vh); }
-  50% { opacity: .14; transform: translateY(34.2vh); }
-  51% { opacity: .24; transform: translateY(35vh); }
+  49% { opacity: .16; transform: translateY(33.3vh); }
+  50% { opacity: .07; transform: translateY(34.2vh); }
+  51% { opacity: .11; transform: translateY(35vh); }
   52%, 100% { opacity: 0; transform: translateY(35.4vh); }
 }
 
@@ -340,6 +345,42 @@ body.product-index:not(.paused) .shot {
 .productHero > div {
   display: grid;
   gap: 6px;
+}
+
+.productHero.colabHero {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.colabHero > div {
+  gap: 12px;
+  justify-items: end;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.paused) .colabHero > div {
+    opacity: calc(1 - var(--colab-hero-fade, 0));
+    filter: blur(calc(4px * var(--colab-hero-fade, 0)));
+    visibility: var(--colab-hero-visibility, visible);
+  }
+}
+
+.productHero.colabHero h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.colabHero p {
+  max-width: 38ch;
+  margin: 0;
+  line-height: 1.5;
 }
 
 .productActions {
@@ -858,7 +899,44 @@ body.research #indexPreviewSummary { text-transform: uppercase; }
 
 body:not(.expanded) #shell { translate: 0 var(--product-card-offset, 0px); }
 body.product-content-open #shell { visibility: hidden; }
-body.product-content-open :is(.top, footer, .crt-screen) { display: none; }
+body.product-content-open :is(footer, .crt-screen) { display: none; }
+.product-reading .top {
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  transition: opacity .24s ease, visibility .24s;
+}
+.product-bar-hidden .top:not(:has(:focus-visible)) {
+  opacity: 0;
+  visibility: hidden;
+}
+.product-bar-hidden .top:not(:has(:focus-visible)) #productNav {
+  pointer-events: none;
+}
+.product-reading #productBarName { margin-right: auto; }
+#productNav {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 6px clamp(8px, 1.3vw, 20px);
+  pointer-events: auto;
+}
+#productNav a:hover { transform: none; }
+.product-nav-access { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .product-reading .top { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .product-reading .top {
+    display: flex;
+    top: var(--gap);
+    bottom: auto;
+    padding: 4px 8px;
+    min-height: 54px;
+  }
+  #productNav :is(a, button) { padding-block: 4px; }
+  body.product-reading:not(.expanded) #shell { top: 60px; }
+}
 .product-page { display: block; width: 100%; height: 100%; border: 0; background: #090b0c; }
 
 .accessProductPage {
@@ -904,7 +982,7 @@ body.colab-reading .shot-colab {
 .colab-monitor-image { display: none; }
 
 @media (max-width: 760px) {
-  body.colab-reading #detail { scroll-snap-type: y mandatory; }
+  body.colab-reading #detail:not(.colab-overview-transition) { scroll-snap-type: y mandatory; }
   body.colab-reading #detail > :is(.productHero, .colab-page) { scroll-snap-align: start; }
   body.colab-reading #detail > .colab-page { scroll-snap-stop: always; }
 
