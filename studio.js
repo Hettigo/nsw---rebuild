@@ -9,49 +9,46 @@ const products = [
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
-const colabDescription = 'brings everything your team needs to manage a project into one workspace.';
 const presentation = {
   colab: {
     image: 'media/colab-studio.webp',
-    caption: 'CoLab ' + colabDescription + ' Plan milestones, assign tasks, and track progress with help from a built-in AI project assistant. Hold meetings, chat with teammates, take notes, and store files alongside the work they belong to.'
+    summary: 'CoLab brings everything your team needs to manage a project into one workspace.',
+    captionDetails: 'Plan milestones, assign tasks, and track progress with help from a built-in AI project assistant. Hold meetings, chat with teammates, take notes, and store files alongside the work they belong to.'
   },
   nsqr: {
     publicPage: 'https://www.neurasense.io/nsqr',
-    caption: 'Change where a printed QR code sends people and track scans by day, country, and device.'
+    summary: 'Change where a printed QR code sends people and track scans by day, country, and device.'
   },
   vault: {
     publicPage: 'https://www.neurasense.io/vault',
     image: 'media/vault-platter.webp',
     backdrop: 'vault-disk-template',
-    caption: 'Vault encrypts files on your device before storing them online. Set rules for who can access each file.'
+    summary: 'Vault encrypts files on your device before storing them online.',
+    captionDetails: 'Set rules for who can access each file.'
   },
   presence: {
-    caption: 'Presence tracks attendance in real time through QR check-ins. Control who can check in and export attendance records.'
+    summary: 'Presence tracks attendance in real time through QR check-ins.',
+    captionDetails: 'Control who can check in and export attendance records.'
   },
   'lipd-hub': {
     purpose: 'We developed Lipd Hub to help healthcare teams review patterns in cholesterol and other lipid test results, coordinate referrals, and prepare data for research.',
     image: 'media/lipd-hub-monitor.webp?v=3',
     backdrop: 'lipid-monitor-template',
     tagline: 'A clearer view of lipid data',
-    caption: 'Lipd Hub helps healthcare teams spot patterns in cholesterol and other lipid test results, manage referrals, and export research data.'
+    summary: 'Lipd Hub helps healthcare teams spot patterns in cholesterol and other lipid test results, manage referrals, and export research data.'
   },
   aes: {
     purpose: 'We developed AES to help educators score essays consistently and give students feedback on their arguments, structure, and grammar.',
-    caption: 'AES uses AI to score essays and give students feedback on argument, structure, and grammar.'
+    summary: 'AES uses AI to score essays and give students feedback on argument, structure, and grammar.'
   }
 };
+const productCaption = ({summary, captionDetails}) => captionDetails ? summary + ' ' + captionDetails : summary;
 const image = i => presentation[slug(i)]?.image ?? 'media/' + i + '.jpg';
 const productSections = {
   colab: {Overview: 'overview', Workflow: 'communication', Features: 'features', FAQ: 'faq'},
-  nsqr: {Overview: 'overview', Workflow: 'workflow', Features: 'features', FAQ: 'faq'},
-  vault: {Overview: 'overview', Workflow: 'workflow', Features: 'features', FAQ: 'faq'},
-  presence: {Overview: 'overview', Workflow: 'workflow', Features: 'features'}
 };
 const productAccessLinks = {
   colab: 'https://colab.neurasense.io/signup',
-  nsqr: 'https://nsqr.neurasense.io/register',
-  vault: '#information/access/Vault',
-  presence: '#information/access/Presence'
 };
 const touchPrimary = matchMedia('(hover: none)');
 let selected = 0, page = '', expanded = false, timer, transition = 0, effect = 0;
@@ -117,7 +114,7 @@ for (const item of document.querySelectorAll('#thumbnails a, .spotlight, .strip 
     if (!expanded || event.pointerType === 'touch') return;
     menuPreview.querySelector('strong').textContent = productSlug === 'colab'
       ? 'Featuring · CoLab' : item.querySelector('span').textContent.split(' / ')[0];
-    menuPreview.querySelector('p').textContent = presentation[productSlug].caption;
+    menuPreview.querySelector('p').textContent = productCaption(presentation[productSlug]);
     menuPreview.hidden = false;
   });
   item.addEventListener('pointerleave', () => { menuPreview.hidden = true; });
@@ -359,7 +356,9 @@ function schedule() {
 }
 function present(i){
   const productSlug = slug(i);
-  const {caption, tagline} = presentation[productSlug];
+  const product = presentation[productSlug];
+  const {tagline} = product;
+  const caption = productCaption(product);
   const feature=$('feature');
   feature.href='#p/'+productSlug;
   feature.querySelector('strong').textContent=products[i][0];
@@ -431,35 +430,278 @@ function menu(open) {
 }
 $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
+function hasScrollIntro(product) {
+  return product === 'nsqr' || product === 'vault' || product === 'presence';
+}
+
 function productHero(i) {
-  const [name,category]=products[i];
+  const [name] = products[i];
   const productSlug = slug(i);
-  if (productSlug === 'colab') {
-    return `<div class="caseHero productHero colabHero">
-      <div>
-        <h1>${name}</h1>
-        <p>${name} ${colabDescription}</p>
-        <div class="productActions">
-          <button class="viewStudy">Explore coLab <span aria-hidden="true">↓</span></button>
-        </div>
-      </div>
-    </div>`;
+  const {summary, purpose} = presentation[productSlug];
+  let actions = '<span>Scroll to explore <span aria-hidden="true">↓</span></span>';
+  if (!hasScrollIntro(productSlug)) {
+    actions = `<button class="viewStudy">Explore ${name} <span aria-hidden="true">↓</span></button>`;
+    if (!purpose && productSlug !== 'colab') {
+      actions += `<a href="#information/access/${encodeURIComponent(name)}">Request ${name} access</a>`;
+    }
   }
-  const {tagline, publicPage, purpose} = presentation[productSlug];
-  const heroTagline = tagline ? '<p class="productTagline">' + tagline + '</p>' : '';
-  let productLink = '';
-  if (publicPage) {
-    productLink = '<a href="' + publicPage + '">Visit ' + name + ' product page ↗</a>';
-  } else if (!purpose) {
-    productLink = '<a href="#information/access/' + encodeURIComponent(name) + '">Request ' + name + ' access</a>';
-  }
-  return '<div class="caseHero productHero"><div><small>'+category+'</small><h1>'+name+'</h1>'+heroTagline+'<div class="productActions"><button class="viewStudy">'+(purpose ? 'Request access' : 'Explore workflow')+'</button>'+productLink+'</div></div></div>';
+  return `<div class="caseHero productHero">
+    <div>
+      <h1>${name}</h1>
+      <p>${summary}</p>
+      <div class="productActions">${actions}</div>
+    </div>
+  </div>`;
 }
 let productLayoutObserver;
 let productBarScroll;
 let cancelOverviewScroll;
 
-function scrollToColabOverview(pane, overview, focusOverview) {
+function createPresenceReveal(pane, overview) {
+  const grid = overview.querySelector('.attendance-grid');
+  const total = overview.querySelector('.attendance-count');
+  const seats = [];
+  for (let i = 0; i < 48; i++) {
+    const seat = document.createElement('span');
+    grid.append(seat);
+    seats.push(seat);
+  }
+
+  // Keep the arrival order stable when the visitor reverses the scroll.
+  const arrivals = [...seats];
+  let seed = 73;
+  for (let i = arrivals.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [arrivals[i], arrivals[j]] = [arrivals[j], arrivals[i]];
+  }
+
+  let timer;
+  let count = 0;
+  function setCount(next) {
+    count = next;
+    arrivals.forEach((seat, i) => seat.classList.toggle('present', i < count));
+    total.textContent = count + ' / ' + seats.length + ' present';
+  }
+
+  function checkIn() {
+    if (!overview.isConnected || paused || reduced.matches) return;
+    if (!document.hidden) setCount(count + 1);
+    if (count < seats.length) timer = setTimeout(checkIn, 1400 + Math.random() * 2800);
+  }
+
+  return mix => {
+    clearTimeout(timer);
+    const progress = Math.min(1, Math.max(0, (mix - .38) / .49));
+    const spread = 1 - progress * progress * (3 - 2 * progress);
+    const width = pane.clientWidth;
+    const height = pane.clientHeight;
+    const left = grid.offsetLeft;
+    const top = grid.offsetTop;
+    const gridWidth = grid.offsetWidth;
+    const gridHeight = grid.offsetHeight;
+    seats.forEach((seat, i) => {
+      const column = (i % 8 + .5) / 8;
+      const row = (Math.floor(i / 8) + .5) / 6;
+      const dx = width * (.06 + .88 * column) - left - column * gridWidth;
+      const dy = height * (.16 + .72 * row) - top - row * gridHeight;
+      seat.style.transform = `translate(${dx * spread}px, ${dy * spread}px)`;
+    });
+    setCount(Math.round(32 * Math.min(1, Math.max(0, (mix - .22) / .65))));
+    if (mix >= .94 && !paused && !reduced.matches) timer = setTimeout(checkIn, 1700);
+  };
+}
+
+function createFingerprint(canvas, silver, highlight) {
+  const context = canvas.getContext('2d');
+  const digits = '0123456789ABCDEF';
+  const glyphs = [];
+  const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  // Each ridge loops around the core, then bends towards the base of the print.
+  for (let ridge = 0; ridge < 16; ridge++) {
+    const r = 8 + ridge * 13;
+    const h = r * 1.12;
+    curve.setAttribute('d', `M${-r - 116} 265
+      C${-r + 20} 117 ${-r} 84 ${-r} 0
+      C${-r} ${-.56*h} ${-.56*r} ${-h} 0 ${-h}
+      C${.56*r} ${-h} ${r} ${-.56*h} ${r} 0
+      C${r} 89 ${r + 12} 145 ${r - 98} 285`);
+    const length = curve.getTotalLength();
+    for (let d = 0; d < length; d += 7.6) {
+      const {x, y} = curve.getPointAtLength(d);
+      if ((x / 212) ** 2 + ((y - 14) / 254) ** 2 > 1) continue;
+      const next = curve.getPointAtLength(d + 1);
+      const angle = Math.atan2(next.y - y, next.x - x);
+      const seed = Math.floor(d * 17 + ridge * 131);
+      if (Math.sin(d / 58 + ridge * 7) > .99 && ridge % 3) continue;
+      glyphs.push({x, y, angle, seed, ridge});
+    }
+  }
+
+  context.scale(2, 2);
+  context.translate(240, 244);
+  context.rotate(.15);
+  context.font = 'bold 10px Menlo, monospace';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  let timer;
+  let tick = 0;
+
+  function draw(progress) {
+    context.clearRect(-350, -350, 700, 700);
+    for (const {x, y, angle, seed, ridge} of glyphs) {
+      const phase = Math.min(1, Math.max(0, progress * 1.6 - .4 * (y + 240) / 510 - .2 * (seed % 19) / 19));
+      if (!phase) continue;
+      const settle = (1 - phase) ** 2;
+      context.save();
+      context.globalAlpha = phase;
+      context.translate(x + (Math.round(x / 24) * 24 - x) * settle, y + (Math.round(y / 18) * 18 - y) * settle);
+      context.rotate(angle * (1 - settle));
+      context.fillStyle = ridge === 2 || ridge === 8 || seed % 13 === 0 ? highlight : silver;
+      context.fillText(digits[(seed + Math.floor((tick + seed) / 31)) % 16], 0, 0);
+      context.restore();
+    }
+  }
+
+  return mix => {
+    clearTimeout(timer);
+    const progress = Math.min(1, Math.max(0, (mix - .56) / .37));
+    canvas.hidden = progress === 0;
+    if (!progress) return;
+    draw(progress);
+    function update() {
+      if (!canvas.isConnected || paused || reduced.matches) return;
+      if (!document.hidden) {
+        tick++;
+        draw(1);
+      }
+      timer = setTimeout(update, 450);
+    }
+    if (progress === 1 && !paused && !reduced.matches) timer = setTimeout(update, 450);
+  };
+}
+
+function createVaultReveal(pane, overview) {
+  const canvas = overview.querySelector('.vault-field');
+  const styles = getComputedStyle(overview);
+  const night = styles.getPropertyValue('--vault-night').trim();
+  const silver = styles.getPropertyValue('--vault-silver').trim();
+  const highlight = styles.getPropertyValue('--vault-highlight').trim();
+  const fingerprint = createFingerprint(overview.querySelector('.vault-print'), silver, highlight);
+  const context = canvas.getContext('2d');
+  // Sample once so each byte can follow the same colour ramp at a slight offset.
+  const strip = document.createElement('canvas');
+  strip.width = 256;
+  strip.height = 1;
+  const paint = strip.getContext('2d');
+  const ramp = paint.createLinearGradient(0, 0, 255, 0);
+  ramp.addColorStop(0, '#050e17');
+  ramp.addColorStop(.32, '#102b43');
+  ramp.addColorStop(.5, '#173d59');
+  ramp.addColorStop(.76, '#0c2236');
+  ramp.addColorStop(1, night);
+  paint.fillStyle = ramp;
+  paint.fillRect(0, 0, 256, 1);
+  const pixels = paint.getImageData(0, 0, 256, 1).data;
+  const colours = Array.from({length: 256}, (_, i) =>
+    `rgb(${pixels[i * 4]}, ${pixels[i * 4 + 1]}, ${pixels[i * 4 + 2]})`);
+  const bytes = Array.from({length: 256}, (_, n) => n.toString(16).padStart(2, '0').toUpperCase());
+  let cells = [];
+  let width, height;
+
+  function buildGrid() {
+    width = pane.clientWidth;
+    height = pane.clientHeight;
+    const scale = Math.min(2, devicePixelRatio);
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    context.scale(scale, scale);
+    context.font = '12px Menlo, monospace';
+    context.textBaseline = 'middle';
+    cells = [];
+    let seed = 97;
+    // Fixed thresholds let a reverse scroll reconstruct the same bytes.
+    for (let y = 0; y < height; y += 18) {
+      for (let x = 0; x < width; x += 24) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const start = .23 * y / height + .24 * seed / 4294967296;
+        cells.push({x, y, start, value: seed >>> 16});
+      }
+    }
+  }
+
+  return mix => {
+    fingerprint(mix);
+    if (mix === 0 || mix >= .86) {
+      canvas.hidden = true;
+      overview.style.backgroundColor = mix ? night : 'transparent';
+      return;
+    }
+    canvas.hidden = false;
+    overview.style.backgroundColor = 'transparent';
+    if (width !== pane.clientWidth || height !== pane.clientHeight) buildGrid();
+    context.clearRect(0, 0, width, height);
+    const step = Math.floor(mix * 48);
+    for (const {x, y, start, value} of cells) {
+      const age = mix - start;
+      if (age < 0) continue;
+      const blend = Math.min(1, (mix - start * .38) / .68);
+      context.fillStyle = colours[Math.round(blend * 255)];
+      context.globalAlpha = Math.min(1, age / .06);
+      context.fillRect(x, y, 24, 18);
+      if (age >= .38) continue;
+      context.globalAlpha *= Math.min(1, (.38 - age) / .16);
+      context.fillStyle = value % 5 === 0 ? highlight : silver;
+      context.fillText(bytes[(value + step * 73) % 256], x + 5, y + 9);
+    }
+    context.globalAlpha = 1;
+  };
+}
+
+function createQrReveal(pane, overview) {
+  let width, height, modules;
+  function buildGrid() {
+    width = pane.clientWidth;
+    height = pane.clientHeight;
+    const size = Math.max(12, Math.ceil(Math.max(width, height) / 48));
+    const columns = Math.ceil(width / size);
+    const rows = Math.ceil(height / size);
+    modules = [];
+    let seed = 73;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < columns; x++) {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        let threshold = seed / 4294967296;
+        // Keep the three QR finder patterns readable through the middle of the scroll.
+        for (const [cx, cy] of [[4, 4], [columns - 5, 4], [4, rows - 5]]) {
+          const ring = Math.max(Math.abs(x - cx), Math.abs(y - cy));
+          if (ring <= 4) {
+            threshold = threshold * .32 + (ring === 2 || ring === 4 ? .68 : 0);
+          }
+        }
+        modules.push({threshold, path: `M${x * size} ${y * size}h${size}v${size}h-${size}Z`});
+      }
+    }
+    modules.sort((a, b) => a.threshold - b.threshold);
+  }
+
+  return mix => {
+    const reveal = Math.min(1, mix / .85);
+    if (reveal === 0 || reveal === 1) {
+      overview.style.clipPath = reveal ? 'none' : 'inset(100%)';
+      return;
+    }
+    if (width !== pane.clientWidth || height !== pane.clientHeight) buildGrid();
+    let path = '';
+    for (const cell of modules) {
+      if (cell.threshold >= reveal) break;
+      path += cell.path;
+    }
+    overview.style.clipPath = path ? `path("${path}")` : 'inset(100%)';
+  };
+}
+
+function scrollToProductOverview(pane, overview, focusOverview) {
   cancelOverviewScroll?.();
   if (paused || reduced.matches) {
     pane.scrollTop = overview.offsetTop;
@@ -477,7 +719,7 @@ function scrollToColabOverview(pane, overview, focusOverview) {
   function stop() {
     cancelAnimationFrame(frame);
     input.abort();
-    pane.classList.remove('colab-overview-transition');
+    pane.classList.remove('product-overview-transition');
     cancelOverviewScroll = undefined;
   }
 
@@ -495,7 +737,7 @@ function scrollToColabOverview(pane, overview, focusOverview) {
   }
 
   cancelOverviewScroll = stop;
-  pane.classList.add('colab-overview-transition');
+  pane.classList.add('product-overview-transition');
   for (const type of ['wheel', 'pointerdown']) {
     pane.addEventListener(type, stop, {passive: true, signal: input.signal});
     overview.contentDocument?.addEventListener(type, stop, {passive: true, signal: input.signal});
@@ -506,39 +748,55 @@ function scrollToColabOverview(pane, overview, focusOverview) {
   frame = requestAnimationFrame(advance);
 }
 
-function watchProductBarScroll(pane, frame) {
+function watchProductBarScroll(pane) {
   const body = document.body;
   const {signal} = productBarScroll;
   const scrollThreshold = 16;
   let travel = 0;
+  let previousPosition = pane.scrollTop;
+  pane.addEventListener('scroll', () => {
+    const position = pane.scrollTop;
+    const delta = position - previousPosition;
+    previousPosition = position;
+    if (position <= 0) {
+      body.classList.remove('product-bar-hidden');
+      travel = 0;
+      return;
+    }
+    const hidden = body.classList.contains('product-bar-hidden');
+    // Measure travel from the latest high or low point so small reversals do not flicker.
+    travel = hidden ? Math.min(0, travel + delta) : Math.max(0, travel + delta);
+    if (Math.abs(travel) >= scrollThreshold) {
+      body.classList.toggle('product-bar-hidden', !hidden);
+      travel = 0;
+    }
+  }, {signal, passive: true});
+}
 
-  function watch(target, scrollPosition) {
-    let previousPosition = scrollPosition();
-    target.addEventListener('scroll', () => {
-      const position = scrollPosition();
-      const delta = position - previousPosition;
-      previousPosition = position;
-      if (pane.scrollTop <= 0) {
-        body.classList.remove('product-bar-hidden');
-        travel = 0;
-        return;
-      }
-      const hidden = body.classList.contains('product-bar-hidden');
-      // Measure travel from the latest high or low point so small reversals do not flicker.
-      travel = hidden ? Math.min(0, travel + delta) : Math.max(0, travel + delta);
-      if (Math.abs(travel) >= scrollThreshold) {
-        body.classList.toggle('product-bar-hidden', !hidden);
-        travel = 0;
-      }
-    }, {signal, passive: true});
-  }
+function forwardProductFrameScroll(frameDocument, pane) {
+  frameDocument.addEventListener('wheel', event => {
+    if (!event.cancelable || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || !event.deltaY) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? pane.clientHeight : 1;
+    pane.scrollBy({top: event.deltaY * unit, behavior: 'instant'});
+  }, {passive: false});
 
-  watch(pane, () => pane.scrollTop);
-  if (frame.matches('iframe')) {
-    frame.addEventListener('load', () => {
-      if (frame.contentDocument) watch(frame.contentDocument, () => frame.contentWindow.scrollY);
-    }, {signal});
-  }
+  let touch;
+  frameDocument.addEventListener('touchstart', event => {
+    const point = event.touches[0];
+    touch = event.touches.length === 1 ? {x: point.clientX, y: point.clientY, vertical: false} : null;
+  }, {passive: true});
+  frameDocument.addEventListener('touchmove', event => {
+    if (!touch || event.touches.length !== 1) return;
+    const point = event.touches[0];
+    const distance = touch.y - point.clientY;
+    if (!touch.vertical && Math.abs(distance) < Math.max(6, Math.abs(touch.x - point.clientX))) return;
+    touch.vertical = true;
+    touch.y = point.clientY;
+    if (!event.cancelable) return;
+    event.preventDefault();
+    pane.scrollBy({top: distance, behavior: 'instant'});
+  }, {passive: false});
 }
 
 function renderProductBar(i, overview) {
@@ -570,12 +828,7 @@ function renderProductBar(i, overview) {
 
       const pane = $('detail');
       const barBottom = nav.parentElement.getBoundingClientRect().bottom;
-      if (frameDocument && product !== 'colab') {
-        pane.scrollTop = overview.offsetTop;
-        const top = id === 'overview' ? 0 :
-          overview.contentWindow.scrollY + target.getBoundingClientRect().top - barBottom - 8;
-        overview.contentWindow.scrollTo({top, behavior: 'instant'});
-      } else if (id === 'overview' || !id) {
+      if (id === 'overview' || !id) {
         pane.scrollTop = overview.offsetTop;
       } else {
         const frameOffset = frameDocument ? overview.getBoundingClientRect().top : 0;
@@ -587,6 +840,10 @@ function renderProductBar(i, overview) {
   }
   for (const [label, id] of Object.entries(productSections[product] ?? {Overview: null})) {
     sectionButton(label, id);
+  }
+  if (hasScrollIntro(product)) {
+    $('clock').hidden = false;
+    return;
   }
   const accessUrl = productAccessLinks[product];
   const access = accessUrl ? document.createElement('a') : sectionButton('Request Access ↗', 'productAccessTitle');
@@ -661,6 +918,8 @@ async function render() {
   productBarScroll?.abort();
   document.body.classList.remove('product-bar-hidden');
   detail.onscroll = null;
+  if (reading && hasScrollIntro(slug(i))) detail.tabIndex = 0;
+  else detail.removeAttribute('tabindex');
   productLayoutObserver?.disconnect();
   $('shell').style.removeProperty('--product-card-offset');
   document.body.classList.remove('product-content-open');
@@ -671,7 +930,44 @@ async function render() {
     const purpose = presentation[slug(i)].purpose;
     detail.innerHTML = productHero(i);
     let overview;
-    if (purpose) {
+    if (slug(i) === 'nsqr') {
+      overview = document.createElement('section');
+      overview.className = 'product-intro nsqr-intro';
+      overview.innerHTML = `
+        <img src="media/nsqr-product.png" width="29" height="29" alt="QR code for the NSQR product page">
+        <div>
+          <h1>NS<span>QR</span></h1>
+          <p>Dynamic QR codes let you change the link after printing.</p>
+          <p>For example, the same code on a concert poster can link to tickets before the show and photos afterwards.</p>
+          <a href="${presentation.nsqr.publicPage}">Visit NSQR <span aria-hidden="true">↗</span></a>
+        </div>`;
+    } else if (slug(i) === 'vault') {
+      overview = document.createElement('section');
+      overview.className = 'product-intro vault-intro';
+      overview.innerHTML = `
+        <canvas class="vault-field" aria-hidden="true"></canvas>
+        <canvas class="vault-print" width="960" height="1040" aria-hidden="true"></canvas>
+        <div>
+          <h1>Va<span>ult</span></h1>
+          <p>Vault encrypts files on your device. Only encrypted data reaches the server.</p>
+          <p>For example, you can share a confidential agreement with selected members of your team and control who can open it.</p>
+          <a href="${presentation.vault.publicPage}">Visit Vault <span aria-hidden="true">↗</span></a>
+        </div>`;
+    } else if (slug(i) === 'presence') {
+      overview = document.createElement('section');
+      overview.className = 'product-intro presence-intro';
+      overview.innerHTML = `
+        <figure aria-label="Example attendance register">
+          <div class="attendance-grid" aria-hidden="true"></div>
+          <figcaption class="attendance-count"></figcaption>
+        </figure>
+        <div>
+          <h1>Pres<span>ence</span></h1>
+          <p>Track attendance in real time as people check in.</p>
+          <p>For example, students scan a QR code when they arrive at a lecture. The register updates automatically, and you can export it afterwards.</p>
+          <a href="#information/access/Presence">Request access <span aria-hidden="true">↗</span></a>
+        </div>`;
+    } else if (purpose) {
       const [name, category] = products[i];
       const content = $('accessProductPage').content.cloneNode(true);
       content.querySelector('small').textContent = category;
@@ -690,56 +986,95 @@ async function render() {
       overview.title = products[i][0] + ' product page';
       overview.src = slug(i) + '/index.html' + (showColabPricing ? '#pricing' : '');
     }
+    if (!colabReading) {
+      const back = document.createElement('a');
+      back.className = 'all-products';
+      back.href = '#products';
+      back.textContent = '← All products';
+      overview.append(back);
+    }
     detail.append(overview);
     renderProductBar(i, overview);
     const shell = $('shell');
     const card = shell.querySelector('.primary');
     const mobileColab = colabReading ? matchMedia('(max-width: 760px)') : null;
-    const heroCopy = colabReading ? detail.querySelector('.colabHero > div') : null;
+    const heroCopy = detail.querySelector('.productHero > div');
+    let reveal;
+    if (overview.matches('.nsqr-intro')) reveal = createQrReveal(detail, overview);
+    if (overview.matches('.presence-intro')) reveal = createPresenceReveal(detail, overview);
+    if (overview.matches('.vault-intro')) reveal = createVaultReveal(detail, overview);
     function alignCard() {
       const overviewTop = overview.offsetTop - detail.scrollTop;
+      const overviewProgress = Math.min(1, Math.max(0, 1 - overviewTop / detail.clientHeight));
+      if (reveal) {
+        const mix = paused || reduced.matches ? Math.round(overviewProgress) : overviewProgress;
+        heroCopy.style.setProperty('--product-hero-fade', Math.min(1, mix / .18));
+        overview.style.setProperty('--intro-progress', mix);
+        overview.style.transform = `translateY(${-overviewTop}px)`;
+        overview.inert = mix < .9;
+        detail.firstElementChild.inert = mix >= .18;
+        reveal(mix);
+        const offset = paused || reduced.matches ? 0 : -detail.scrollTop;
+        shell.style.setProperty('--product-card-offset', offset + 'px');
+        document.body.style.setProperty('--product-overview-progress', 0);
+        document.body.classList.toggle('product-content-open', !overview.inert);
+        return;
+      }
+      const fade = Math.min(1, Math.max(0, (overviewProgress - .02) / .2));
+      heroCopy.style.setProperty('--product-hero-fade', fade);
+      heroCopy.style.setProperty('--product-hero-visibility', fade === 1 ? 'hidden' : 'visible');
       if (colabReading) {
-        const fade = Math.min(1, Math.max(0, (detail.scrollTop / detail.clientHeight - .02) / .2));
-        heroCopy.style.setProperty('--colab-hero-fade', fade);
-        heroCopy.style.setProperty('--colab-hero-visibility', fade === 1 ? 'hidden' : 'visible');
         const heading = overview.contentDocument?.getElementById('overview-heading');
         const textOffset = heading?.getBoundingClientRect().top ?? 0;
         const progress = (detail.clientHeight - overviewTop) / (detail.clientHeight + textOffset);
-        const mobileProgress = Math.min(1, Math.max(0, 1 - overviewTop / detail.clientHeight));
         document.body.style.setProperty('--colab-glass',
-          mobileColab.matches ? mobileProgress : Math.min(1, Math.max(0, progress)));
+          mobileColab.matches ? overviewProgress : Math.min(1, Math.max(0, progress)));
         if (mobileColab.matches) {
-          overview.contentDocument?.documentElement.style.setProperty('--overview-reveal', paused ? 1 : mobileProgress);
+          overview.contentDocument?.documentElement.style.setProperty('--overview-reveal', paused ? 1 : overviewProgress);
         }
+      } else {
+        document.body.style.setProperty('--product-overview-progress', overviewProgress);
       }
       const restingBottom = card.offsetTop + card.offsetHeight;
       const offset = Math.min(0, Math.max(0, overviewTop) - restingBottom);
       shell.style.setProperty('--product-card-offset', offset + 'px');
       document.body.classList.toggle('product-content-open', overviewTop <= 0);
     }
-    if (colabReading) overview.addEventListener('load', () => {
-      overview.contentDocument.documentElement.classList.add('studio-embedded');
+    let embeddedDocument;
+    function layoutProduct() {
+      if (embeddedDocument && !colabReading) {
+        embeddedDocument.documentElement.style.setProperty('--overview-height', detail.clientHeight + 'px');
+        const height = Math.ceil(embeddedDocument.body.getBoundingClientRect().height);
+        overview.style.height = height + 'px';
+      }
       alignCard();
-    }, {once: true});
+    }
+
+    if (overview.matches('iframe')) {
+      overview.addEventListener('load', () => {
+        embeddedDocument = overview.contentDocument;
+        if (!embeddedDocument?.body || !detail.contains(overview)) return;
+        embeddedDocument.documentElement.classList.add('studio-embedded');
+        if (!colabReading) {
+          productLayoutObserver.observe(embeddedDocument.body);
+          forwardProductFrameScroll(embeddedDocument, detail);
+        }
+        layoutProduct();
+      }, {once: true});
+    }
     detail.onscroll = alignCard;
-    productLayoutObserver = new ResizeObserver(alignCard);
+    productLayoutObserver = new ResizeObserver(layoutProduct);
     productLayoutObserver.observe(card);
     productLayoutObserver.observe(detail);
     alignCard();
-    detail.querySelector('.viewStudy').onclick = () => {
-      if (colabReading) {
-        scrollToColabOverview(detail, overview, () => {
-          const heading = overview.contentDocument?.getElementById('overview-heading');
-          if (heading) {
-            heading.tabIndex = -1;
-            heading.focus({preventScroll: true});
-          }
-        });
-      } else {
-        overview.focus({preventScroll: true});
-        detail.scrollTo({top: overview.offsetTop, behavior: reduced.matches ? 'instant' : 'smooth'});
-      }
-    };
+    detail.querySelector('.viewStudy')?.addEventListener('click', () => {
+      scrollToProductOverview(detail, overview, () => {
+        const heading = overview.contentDocument?.querySelector('#overview h1') ?? overview.querySelector('h1');
+        const focusTarget = heading ?? overview;
+        focusTarget.tabIndex = -1;
+        focusTarget.focus({preventScroll: true});
+      });
+    });
 
   } else {
     renderProductBar(i);
@@ -748,7 +1083,7 @@ async function render() {
   detail.scrollTop = 0;
   if (reading) {
     productBarScroll = new AbortController();
-    watchProductBarScroll(detail, detail.lastElementChild);
+    watchProductBarScroll(detail);
   }
   document.title = ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});

@@ -6,6 +6,9 @@ body {
 #main { --border: var(--studio-rule); }
 #main section, .workflow { border-bottom: 1px solid var(--studio-rule); }
 #overview { min-height: 100svh; padding-block: 48px; }
+/* The studio frame expands with its content so the outer page handles scrolling. */
+html.studio-embedded { overflow-y: clip; }
+.studio-embedded #overview { min-height: var(--overview-height, 100svh); }
 #overview .overview-layout { align-items: start; }
 #overview h1 { margin: 0 0 1.4em; }
 #overview .brand-tag, #overview .chip { background: transparent; padding: 0; border: 0; }
