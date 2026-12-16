@@ -12,7 +12,7 @@ const slug = i => products[i][0].toLowerCase().replaceAll(' ', '-');
 const presentation = {
   colab: {
     image: 'media/colab-studio.webp',
-    summary: 'CoLab brings everything your team needs to manage a project into one workspace.',
+    summary: 'coLab brings everything your team needs to manage a project into one workspace.',
     captionDetails: 'Plan milestones, assign tasks, and track progress with help from a built-in AI project assistant. Hold meetings, chat with teammates, take notes, and store files alongside the work they belong to.'
   },
   nsqr: {
@@ -31,7 +31,6 @@ const presentation = {
     captionDetails: 'Control who can check in and export attendance records.'
   },
   'lipd-hub': {
-    purpose: 'We developed Lipd Hub to help healthcare teams review patterns in cholesterol and other lipid test results, coordinate referrals, and prepare data for research.',
     image: 'media/lipd-hub-monitor.webp?v=3',
     backdrop: 'lipid-monitor-template',
     tagline: 'A clearer view of lipid data',
@@ -113,7 +112,7 @@ for (const item of document.querySelectorAll('#thumbnails a, .spotlight, .strip 
   item.addEventListener('pointerenter', event => {
     if (!expanded || event.pointerType === 'touch') return;
     menuPreview.querySelector('strong').textContent = productSlug === 'colab'
-      ? 'Featuring · CoLab' : item.querySelector('span').textContent.split(' / ')[0];
+      ? 'Featuring · coLab' : item.querySelector('span').textContent.split(' / ')[0];
     menuPreview.querySelector('p').textContent = productCaption(presentation[productSlug]);
     menuPreview.hidden = false;
   });
@@ -124,6 +123,7 @@ const lipidReportPageSize = 12;
 const reportNumber = new Intl.NumberFormat('en');
 let lipidReportCount = 1248;
 let lipidReportTimer;
+let advanceLipidChart;
 
 function lipidReportRow(id) {
   const hdl = 46 + (id * 7) % 20;
@@ -150,6 +150,7 @@ for (let offset = 0; offset < lipidReportPageSize; offset++) {
 summarizeLipidReports();
 
 function addLipidReport() {
+  advanceLipidChart?.();
   const row = lipidReportRow(++lipidReportCount);
   lipidReportRows.lastElementChild.remove();
   lipidReportRows.prepend(row);
@@ -430,17 +431,50 @@ function menu(open) {
 }
 $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
+function animateColabDots(frameDocument) {
+  const grid = frameDocument.querySelector('.collaboration');
+  const view = frameDocument.defaultView;
+  let timer;
+
+  function blink() {
+    if (!paused && !reduced.matches && !expanded && !document.hidden) {
+      // Align each pulse with the centred 16px grid, clear of the wordmark.
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = .27 + Math.random() * .18;
+      const x = Math.round(Math.cos(angle) * radius * grid.clientWidth / 16);
+      const y = Math.round(Math.sin(angle) * radius * grid.clientHeight / 16);
+      const dot = frameDocument.createElement('div');
+      dot.className = 'grid-blink';
+      dot.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
+      grid.prepend(dot);
+      const pulse = dot.animate({opacity: [0, .475, 0]}, {
+        duration: 1800 + Math.random() * 450,
+        easing: 'ease-in-out'
+      });
+      pulse.onfinish = () => dot.remove();
+    }
+    timer = view.setTimeout(blink, 480 + Math.random() * 540);
+  }
+
+  const observer = new view.IntersectionObserver(([entry]) => {
+    view.clearTimeout(timer);
+    if (entry.isIntersecting) blink();
+  });
+  observer.observe(grid);
+}
+
 function hasScrollIntro(product) {
-  return product === 'nsqr' || product === 'vault' || product === 'presence';
+  return product === 'nsqr' || product === 'vault' || product === 'presence' || product === 'lipd-hub';
 }
 
 function productHero(i) {
   const [name] = products[i];
   const productSlug = slug(i);
   const {summary, purpose} = presentation[productSlug];
+  const displayName = productSlug === 'colab' ? '<bdi class="colab-name">coLab</bdi>' : name;
   let actions = '<span>Scroll to explore <span aria-hidden="true">↓</span></span>';
   if (!hasScrollIntro(productSlug)) {
-    actions = `<button class="viewStudy">Explore ${name} <span aria-hidden="true">↓</span></button>`;
+    actions = `<button class="viewStudy">Explore ${displayName} <span aria-hidden="true">↓</span></button>`;
     if (!purpose && productSlug !== 'colab') {
       actions += `<a href="#information/access/${encodeURIComponent(name)}">Request ${name} access</a>`;
     }
@@ -448,7 +482,7 @@ function productHero(i) {
   return `<div class="caseHero productHero">
     <div>
       <h1>${name}</h1>
-      <p>${summary}</p>
+      <p>${summary.replace(name, displayName)}</p>
       <div class="productActions">${actions}</div>
     </div>
   </div>`;
@@ -456,6 +490,146 @@ function productHero(i) {
 let productLayoutObserver;
 let productBarScroll;
 let cancelOverviewScroll;
+
+function prepareAccessForm(form, name) {
+  form.elements.namedItem('subject').value = name + ' access request';
+  form.elements.namedItem('message').placeholder = 'How would you use ' + name + '?';
+  form.addEventListener('submit', submitRequest);
+}
+
+// A single illustrative profile over time, independent of the report list.
+function createLipidReveal(pane, overview) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const series = [
+    {name: 'Total cholesterol', color: '#aff7da', values: [210, 225, 209, 215, 194, 196, 186, 175, 193, 177, 185, 174]},
+    {name: 'LDL', color: '#67cbef', values: [131, 140, 129, 137, 113, 118, 107, 96, 109, 98, 104, 94]},
+    {name: 'HDL', color: '#61c5a7', values: [47, 46, 48, 44, 50, 49, 52, 54, 53, 55, 54, 56]},
+    {name: 'Triglycerides', color: '#ecd399', values: [160, 195, 160, 170, 155, 145, 135, 125, 155, 120, 135, 120]}
+  ];
+  const canvas = overview.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const monitor = document.querySelector('.lipid-monitor');
+  const plot = overview.querySelector('.lipid-plot');
+  const cursor = plot.querySelector('.lipid-cursor');
+  const legend = overview.querySelector('dl');
+  const month = overview.querySelector('.lipid-month');
+  const last = months.length - 1;
+  const ceiling = 240;
+  let index = 4;
+  let direction = 1;
+  let settled = false;
+
+  for (const line of series) {
+    const item = document.createElement('div');
+    item.style.setProperty('--trace', line.color);
+    const label = document.createElement('dt');
+    label.textContent = line.name;
+    line.reading = document.createElement('dd');
+    item.append(label, line.reading);
+    legend.append(item);
+    line.marker = document.createElement('i');
+    line.marker.style.background = line.color;
+    cursor.append(line.marker);
+  }
+
+  function showMonth() {
+    month.textContent = months[index];
+    cursor.style.left = index / last * 100 + '%';
+    for (const line of series) {
+      line.reading.textContent = line.values[index];
+      line.marker.style.top = (1 - line.values[index] / ceiling) * 100 + '%';
+    }
+  }
+  showMonth();
+  advanceLipidChart = () => {
+    if (!settled) return;
+    if (index === last || index === 0) direction *= -1;
+    index += direction;
+    showMonth();
+  };
+
+  function ease(value) {
+    const t = Math.max(0, Math.min(1, value));
+    return t * t * (3 - 2 * t);
+  }
+  const lerp = (start, end, t) => start + (end - start) * t;
+
+  return mix => {
+    settled = mix >= .94;
+    canvas.hidden = mix === 0;
+    if (!mix) return;
+    const width = pane.clientWidth;
+    const height = pane.clientHeight;
+    const scale = Math.min(devicePixelRatio, 2);
+    if (canvas.width !== Math.round(width * scale) || canvas.height !== Math.round(height * scale)) {
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+    }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    // Expand from the photographed monitor, then contract into the plot.
+    const screen = monitor.getBoundingClientRect();
+    const chart = plot.getBoundingClientRect();
+    const panel = overview.getBoundingClientRect();
+    const expand = ease((mix - .04) / .4);
+    const gather = ease((mix - .44) / .4);
+    const startX = screen.left + screen.width * .71;
+    const startY = screen.top + screen.height * .41;
+    const left = lerp(lerp(startX, width * .06, expand), chart.left - panel.left, gather);
+    const top = lerp(lerp(startY, height * .12, expand), chart.top - panel.top, gather);
+    const w = lerp(width * .88 * expand, chart.width, gather);
+    const h = lerp(height * .76 * expand, chart.height, gather);
+    const x = i => left + i * w / last;
+    const y = value => top + h * (1 - value / ceiling);
+
+    ctx.globalAlpha = .5 * ease(mix / .83);
+    ctx.fillStyle = '#071c1d';
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = ease((mix - .06) / .25);
+    ctx.strokeStyle = '#80cfbc32';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= last; i++) {
+      ctx.moveTo(x(i), top);
+      ctx.lineTo(x(i), top + h);
+    }
+    for (let n = 0; n <= ceiling; n += 30) {
+      ctx.moveTo(left, y(n));
+      ctx.lineTo(left + w, y(n));
+    }
+    ctx.stroke();
+
+    ctx.font = '11px Menlo, monospace';
+    ctx.textAlign = 'center';
+    const trace = ease((mix - .51) / .34);
+    for (const [row, line] of series.entries()) {
+      ctx.fillStyle = ctx.strokeStyle = line.color;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (const [i, value] of line.values.entries()) {
+        // Repeatable offsets keep every point on the same path when scrolling back.
+        const scatter = Math.sin(i * 43 + row * 19) * .09;
+        const py = lerp(top + h * ((row + .5) / 4 + scatter), y(value), gather);
+        ctx.globalAlpha = ease((mix - .1 - i * .009) / .18);
+        ctx.fillRect(x(i) - 1.7, py - 1.7, 3.4, 3.4);
+        if (w / last >= 30 || (w / last >= 15 && i % 2 === 0)) {
+          ctx.globalAlpha *= 1 - ease((mix - .43) / .22);
+          ctx.fillText(value, x(i), py - 9);
+        }
+        ctx.lineTo(x(i), py);
+      }
+      ctx.globalAlpha = trace;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = ease((mix - .77) / .1);
+    ctx.fillStyle = '#98bdb7';
+    for (const i of [0, 3, 6, 9, last]) ctx.fillText(months[i].toUpperCase(), x(i), top + h + 18);
+    ctx.textAlign = 'right';
+    for (let n = 0; n <= ceiling; n += 60) ctx.fillText(n, left - 9, y(n) + 4);
+    ctx.globalAlpha = 1;
+  };
+}
 
 function createPresenceReveal(pane, overview) {
   const grid = overview.querySelector('.attendance-grid');
@@ -921,6 +1095,7 @@ async function render() {
   if (reading && hasScrollIntro(slug(i))) detail.tabIndex = 0;
   else detail.removeAttribute('tabindex');
   productLayoutObserver?.disconnect();
+  advanceLipidChart = undefined;
   $('shell').style.removeProperty('--product-card-offset');
   document.body.classList.remove('product-content-open');
   const colabReading = target === 'p/colab';
@@ -967,6 +1142,27 @@ async function render() {
           <p>For example, students scan a QR code when they arrive at a lecture. The register updates automatically, and you can export it afterwards.</p>
           <a href="#information/access/Presence">Request access <span aria-hidden="true">↗</span></a>
         </div>`;
+    } else if (slug(i) === 'lipd-hub') {
+      overview = document.createElement('section');
+      overview.className = 'product-intro lipd-intro';
+      overview.innerHTML = `
+        <canvas aria-hidden="true"></canvas>
+        <figure aria-label="Illustrative lipid profile from January to December">
+          <figcaption>Demo data <span><b class="lipid-month"></b> · <span class="lipid-unit">mg/dL</span></span></figcaption>
+          <div class="lipid-plot"><div class="lipid-cursor" aria-hidden="true"></div></div>
+          <dl></dl>
+        </figure>
+        <div>
+          <h1>Lipd <span>Hub</span></h1>
+          <p>Review cholesterol and other lipid test results, identify patterns and coordinate referrals.</p>
+          <p>For example, a healthcare team can review a patient’s lipid history, follow changes over time and prepare data for research.</p>
+          <details>
+            <summary>Request access <span aria-hidden="true"></span></summary>
+          </details>
+        </div>`;
+      const form = $('accessProductPage').content.querySelector('form').cloneNode(true);
+      prepareAccessForm(form, products[i][0]);
+      overview.querySelector('details').append(form);
     } else if (purpose) {
       const [name, category] = products[i];
       const content = $('accessProductPage').content.cloneNode(true);
@@ -974,10 +1170,7 @@ async function render() {
       content.querySelector('h1').textContent = name;
       content.querySelector('p').textContent = purpose;
       content.querySelector('.productName').textContent = name;
-      const form = content.querySelector('form');
-      form.elements.namedItem('subject').value = name + ' access request';
-      form.elements.namedItem('message').placeholder = 'How would you use ' + name + '?';
-      form.addEventListener('submit', submitRequest);
+      prepareAccessForm(content.querySelector('form'), name);
       overview = content.firstElementChild;
       overview.tabIndex = -1;
     } else {
@@ -999,11 +1192,19 @@ async function render() {
     const card = shell.querySelector('.primary');
     const mobileColab = colabReading ? matchMedia('(max-width: 760px)') : null;
     const heroCopy = detail.querySelector('.productHero > div');
+    const lipidPlot = overview.querySelector('.lipid-plot');
+    let paneHeight = detail.clientHeight;
     let reveal;
+    if (lipidPlot) reveal = createLipidReveal(detail, overview);
     if (overview.matches('.nsqr-intro')) reveal = createQrReveal(detail, overview);
     if (overview.matches('.presence-intro')) reveal = createPresenceReveal(detail, overview);
     if (overview.matches('.vault-intro')) reveal = createVaultReveal(detail, overview);
     function alignCard() {
+      // Keep the chart and form in view when the phone rotates or its keyboard opens.
+      if (lipidPlot && paneHeight !== detail.clientHeight) {
+        paneHeight = detail.clientHeight;
+        if (!overview.inert) detail.scrollTop = overview.offsetTop;
+      }
       const overviewTop = overview.offsetTop - detail.scrollTop;
       const overviewProgress = Math.min(1, Math.max(0, 1 - overviewTop / detail.clientHeight));
       if (reveal) {
@@ -1030,7 +1231,7 @@ async function render() {
         document.body.style.setProperty('--colab-glass',
           mobileColab.matches ? overviewProgress : Math.min(1, Math.max(0, progress)));
         if (mobileColab.matches) {
-          overview.contentDocument?.documentElement.style.setProperty('--overview-reveal', paused ? 1 : overviewProgress);
+          overview.contentDocument?.documentElement?.style.setProperty('--overview-reveal', paused ? 1 : overviewProgress);
         }
       } else {
         document.body.style.setProperty('--product-overview-progress', overviewProgress);
@@ -1055,6 +1256,7 @@ async function render() {
         embeddedDocument = overview.contentDocument;
         if (!embeddedDocument?.body || !detail.contains(overview)) return;
         embeddedDocument.documentElement.classList.add('studio-embedded');
+        if (colabReading) animateColabDots(embeddedDocument);
         if (!colabReading) {
           productLayoutObserver.observe(embeddedDocument.body);
           forwardProductFrameScroll(embeddedDocument, detail);
@@ -1066,6 +1268,7 @@ async function render() {
     productLayoutObserver = new ResizeObserver(layoutProduct);
     productLayoutObserver.observe(card);
     productLayoutObserver.observe(detail);
+    if (lipidPlot) productLayoutObserver.observe(lipidPlot);
     alignCard();
     detail.querySelector('.viewStudy')?.addEventListener('click', () => {
       scrollToProductOverview(detail, overview, () => {
@@ -1085,7 +1288,7 @@ async function render() {
     productBarScroll = new AbortController();
     watchProductBarScroll(detail);
   }
-  document.title = ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
+  document.title = colabReading ? 'coLab — NEURASENSE' : ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
   if(animate)$('scene').animate([{opacity:0,filter:'blur(14px)',transform:'translateY(22px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:950,easing:'cubic-bezier(.2,.8,.2,1)'});
   if (tuning && !paused && !reduced.matches) {
     $('crtTuning').animate([

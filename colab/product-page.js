@@ -1,3 +1,50 @@
+const productRoot=document.querySelector('product-content').shadowRoot;
+
+function setupFaqHold(summary) {
+  const details = summary.parentElement;
+  const label = summary.querySelector('.faq-label');
+  const duration = 750;
+  let timer;
+  let openedByHold = false;
+  summary.style.setProperty('--hold-duration', duration + 'ms');
+
+  function updateLabel() {
+    label.textContent = details.open ? 'Close FAQs' : 'Hold for FAQs';
+  }
+
+  function cancelHold() {
+    clearTimeout(timer);
+    summary.classList.remove('holding');
+  }
+
+  summary.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    openedByHold = false;
+    if (details.open) return;
+    summary.setPointerCapture(event.pointerId);
+    summary.classList.add('holding');
+    timer = setTimeout(() => {
+      cancelHold();
+      openedByHold = true;
+      details.open = true;
+    }, duration);
+  });
+
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    summary.addEventListener(type, cancelHold);
+  }
+  window.addEventListener('blur', cancelHold);
+  summary.addEventListener('contextmenu', event => event.preventDefault());
+  summary.addEventListener('click', event => {
+    // Leave native keyboard and assistive technology activation intact.
+    if (event.detail && (!details.open || openedByHold)) event.preventDefault();
+  });
+  details.addEventListener('toggle', updateLabel);
+  updateLabel();
+}
+
+setupFaqHold(productRoot.querySelector('.faq-hold'));
+
 const factories = Object.assign({}, ...self.webpackChunk_N_E.map(chunk=>chunk[1]));
 const jsx = (tag, props, key) => React.createElement(tag, key == null ? props : {...props,key});
 const modules = {2265: React, 7437:{jsx,jsxs:jsx,Fragment:React.Fragment}};
@@ -7,7 +54,6 @@ function getModule(id) {
 }
 getModule.n=value=>()=>value;
 getModule.d=(exports,getters)=>Object.defineProperties(exports,Object.fromEntries(Object.entries(getters).map(([k,get])=>[k,{get}])));
-const productRoot=document.querySelector('product-content').shadowRoot;
 for(const [id,component,props] of [['chat-demo',2925,{editorial:true}],['preview-demo',2411,{}]]){
  const el=productRoot.getElementById(id);
  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observer.disconnect();ReactDOM.createRoot(el).render(jsx(getModule(component).default,props));}});
