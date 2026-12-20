@@ -48,6 +48,9 @@ const productSections = {
 };
 const productAccessLinks = {
   colab: 'https://colab.neurasense.io/signup',
+  nsqr: 'https://nsqr.neurasense.io/register',
+  vault: '#information/access/Vault',
+  presence: '#information/access/Presence',
 };
 const touchPrimary = matchMedia('(hover: none)');
 let selected = 0, page = '', expanded = false, timer, transition = 0;
@@ -1030,11 +1033,23 @@ function renderProductBar(i, overview) {
     nav.append(button);
     return button;
   }
-  for (const [label, id] of Object.entries(productSections[product] ?? {Overview: null})) {
-    sectionButton(label, id);
-  }
-  if (hasScrollIntro(product)) {
-    $('clock').hidden = false;
+  if (!mobileWidth.matches) {
+    for (const [label, id] of Object.entries(productSections[product] ?? {Overview: null})) {
+      sectionButton(label, id);
+    }
+    if (hasScrollIntro(product)) {
+      $('clock').hidden = false;
+      return;
+    }
+  } else if (product === 'lipd-hub') {
+    const access = document.createElement('button');
+    access.className = 'product-nav-access';
+    access.textContent = 'Request Access ↗';
+    access.onclick = () => {
+      overview.querySelector('details').open = true;
+      $('detail').scrollTop = $('detail').clientHeight;
+    };
+    nav.append(access);
     return;
   }
   const accessUrl = productAccessLinks[product];
@@ -1117,7 +1132,7 @@ async function render() {
   else detail.removeAttribute('tabindex');
   productLayoutObserver?.disconnect();
   advanceLipidChart = undefined;
-  $('shell').style.removeProperty('--product-card-offset');
+  document.body.style.removeProperty('--product-card-offset');
   document.body.classList.remove('product-content-open');
   const colabReading = target === 'p/colab';
   document.body.classList.toggle('colab-reading', colabReading);
@@ -1238,7 +1253,7 @@ async function render() {
         detail.firstElementChild.inert = mix >= .18;
         reveal(mix);
         const offset = paused || reduced.matches ? 0 : -detail.scrollTop;
-        shell.style.setProperty('--product-card-offset', offset + 'px');
+        document.body.style.setProperty('--product-card-offset', offset + 'px');
         document.body.style.setProperty('--product-overview-progress', 0);
         document.body.classList.toggle('product-content-open', !overview.inert);
         return;
@@ -1260,7 +1275,7 @@ async function render() {
       }
       const restingBottom = card.offsetTop + card.offsetHeight;
       const offset = Math.min(0, Math.max(0, overviewTop) - restingBottom);
-      shell.style.setProperty('--product-card-offset', offset + 'px');
+      document.body.style.setProperty('--product-card-offset', offset + 'px');
       document.body.classList.toggle('product-content-open', overviewTop <= 0);
     }
     let embeddedDocument;
@@ -1307,6 +1322,8 @@ async function render() {
   detail.scrollTop = 0;
   if (reading) {
     productBarScroll = new AbortController();
+    mobileWidth.addEventListener('change', () => renderProductBar(i, detail.lastElementChild),
+      {signal: productBarScroll.signal});
     watchProductBarScroll(detail);
   }
   document.title = colabReading ? 'coLab — NEURASENSE' : ((i >= 0 ? products[i][0] : textIndex?.title ?? (page === 'home' ? 'Product Studio' : page)) + ' — Neurasense').toUpperCase();
