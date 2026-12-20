@@ -50,7 +50,7 @@ const productAccessLinks = {
   colab: 'https://colab.neurasense.io/signup',
 };
 const touchPrimary = matchMedia('(hover: none)');
-let selected = 0, page = '', expanded = false, timer, transition = 0, effect = 0;
+let selected = 0, page = '', expanded = false, timer, transition = 0;
 let paused = reduced.matches, hovering = false;
 function makeLink(i, className, markup) {
   const link = document.createElement('a');
@@ -295,7 +295,7 @@ function renderTextIndex(index) {
       selectEntry(i);
       if (stackedIndex.matches) {
         preview.focus({preventScroll: true});
-        preview.scrollIntoView({behavior: reduced.matches ? 'instant' : 'smooth', block: 'start'});
+        preview.scrollIntoView({behavior: reduced.matches || effect === 'accessible' ? 'instant' : 'smooth', block: 'start'});
       }
     };
     return row;
@@ -1016,7 +1016,7 @@ async function render() {
   tuningTarget = undefined;
   cancelHold();
   menu(false);
-  const animate=page && target !== 'products' && !tuning && !reduced.matches && innerWidth>760;
+  const animate=page && target !== 'products' && !tuning && effect !== "accessible" && !reduced.matches && innerWidth>760;
   if(animate){
     const exit=$('scene').animate([{opacity:1},{opacity:0,filter:'blur(14px)',transform:'translateY(-14px)'}],{duration:520,easing:'ease-in',fill:'forwards'});
     await exit.finished;exit.cancel();
@@ -1309,12 +1309,70 @@ mode.onclick = event => {
   if (event.detail === 0) toggleView();
 };
 window.addEventListener('blur', cancelHold);
-function effects(){document.body.classList.remove('fx'+effect);effect=(effect+1)%4;document.body.classList.add('fx'+effect);$('effects').textContent=['Esc / effects','FX / silver','FX / scan','FX / tint'][effect]}
-$('effects').onclick=effects;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sitemap').hidden){sitemap(false);$('mobileMenu').focus()}else if(expanded){menu(false);$('expand').focus()}else effects()}});
+const effects = $('effects');
+let effect = 'original';
+let manualPause = paused;
+try {
+  if (localStorage.getItem('studio-effect') === 'accessible') effect = 'accessible';
+} catch {}
+
+function applyEffect() {
+  document.body.dataset.effect = effect;
+  const accessible = effect === 'accessible';
+  effects.setAttribute('aria-pressed', String(accessible));
+  paused = accessible || manualPause;
+  $('pause').disabled = accessible;
+  motion();
+  if (accessible) $('pause').textContent = 'Motion off';
+}
+
+function toggleEffect() {
+  effect = effect === 'original' ? 'accessible' : 'original';
+  applyEffect();
+  try { localStorage.setItem('studio-effect', effect); } catch {}
+}
+
+let effectTimer, effectSource;
+function startEffectHold(source) {
+  if (effectSource !== undefined) return;
+  effectSource = source;
+  effectTimer = setTimeout(toggleEffect, holdDuration);
+}
+function cancelEffectHold() {
+  clearTimeout(effectTimer);
+  effectSource = undefined;
+}
+effects.onpointerdown = event => {
+  if (event.button !== 0 || !event.isPrimary) return;
+  effects.setPointerCapture(event.pointerId);
+  startEffectHold(event.pointerId);
+};
+effects.onpointerup = effects.onpointercancel = effects.onlostpointercapture = event => {
+  if (event.pointerId === effectSource) cancelEffectHold();
+};
+effects.oncontextmenu = event => event.preventDefault();
+// Preserve native keyboard and assistive technology activation.
+effects.onclick = event => {
+  if (event.detail === 0) toggleEffect();
+};
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.repeat) return;
+  if (!$('sitemap').hidden) {
+    sitemap(false);
+    $('mobileMenu').focus();
+  } else if (expanded) {
+    menu(false);
+    $('expand').focus();
+  }
+  else startEffectHold('Escape');
+});
+document.addEventListener('keyup', event => {
+  if (event.key === 'Escape' && effectSource === 'Escape') cancelEffectHold();
+});
+window.addEventListener('blur', cancelEffectHold);
 function motion(){document.body.classList.toggle('paused',paused);$('pause').textContent=paused?'Play motion':'Pause motion';$('pause').setAttribute('aria-pressed',String(paused));schedule()}
-$('pause').onclick=()=>{paused=!paused;motion()};
-reduced.onchange=()=>{paused=reduced.matches;motion()};
+$('pause').onclick=()=>{manualPause=!manualPause;applyEffect()};
+reduced.onchange=()=>{manualPause=reduced.matches;applyEffect()};
 document.addEventListener('visibilitychange',schedule);
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',timeStyle:'medium'});
 function tick(){$('clock').textContent=clock.format(new Date())+' SLST'}
@@ -1323,7 +1381,7 @@ const phrases=['Carefully engineered.','Software & research.','Neurasense studio
 let phrase=0;
 setInterval(()=>{if(paused||expanded||document.hidden||$('phrase').hidden)return;const next=phrases[++phrase%phrases.length];let n=0;const id=setInterval(()=>{n+=2;$('phrase').textContent=next.slice(0,n)+next.slice(n).replace(/\S/g,()=>String.fromCharCode(65+Math.floor(Math.random()*26)));if(n>=next.length)clearInterval(id)},32)},6400);
 window.addEventListener('hashchange',render);
-motion();select(0);render();
+applyEffect();select(0);render();
 
 
 $('connectRequest').addEventListener('submit', submitRequest);
