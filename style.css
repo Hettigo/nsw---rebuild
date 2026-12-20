@@ -1066,6 +1066,10 @@ body.colab-reading .shot-colab {
   }
 }
 
+#detail:has(> .product-intro) {
+  overscroll-behavior-y: none;
+}
+
 #detail:has(> .product-intro) .productHero {
   position: sticky;
   top: 0;
@@ -1078,7 +1082,9 @@ body:has(.productHero[inert] + .product-intro) footer {
 
 .product-intro {
   --code-size: min(34vw, 56svh, 580px);
-  position: relative;
+  /* Keep the reveal over the sticky hero while both panels supply scroll distance. */
+  position: sticky;
+  bottom: 0;
   height: 100%;
   display: grid;
   grid-template-columns: var(--code-size) min(36vw, 460px);

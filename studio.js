@@ -974,7 +974,7 @@ function renderProductBar(i, overview) {
       pane.classList.toggle('colab-section-jump', product === 'colab' && id !== 'overview');
       const barBottom = nav.parentElement.getBoundingClientRect().bottom;
       if (id === 'overview' || !id) {
-        pane.scrollTop = overview.offsetTop;
+        pane.scrollTop = hasScrollIntro(product) ? pane.clientHeight : overview.offsetTop;
       } else {
         const frameOffset = frameDocument ? overview.getBoundingClientRect().top : 0;
         pane.scrollBy(0, frameOffset + target.getBoundingClientRect().top - barBottom - 8);
@@ -1177,16 +1177,16 @@ async function render() {
       // Keep the chart and form in view when the phone rotates or its keyboard opens.
       if (lipidPlot && paneHeight !== detail.clientHeight) {
         paneHeight = detail.clientHeight;
-        if (!overview.inert) detail.scrollTop = overview.offsetTop;
+        if (!overview.inert) detail.scrollTop = paneHeight;
       }
-      const overviewTop = overview.offsetTop - detail.scrollTop;
+      // A sticky intro's offset moves with the scroll. Its reveal spans one viewport.
+      const overviewTop = (reveal ? detail.clientHeight : overview.offsetTop) - detail.scrollTop;
       if (colabReading && overviewTop >= 0) detail.classList.remove('colab-section-jump');
       const overviewProgress = Math.min(1, Math.max(0, 1 - overviewTop / detail.clientHeight));
       if (reveal) {
         const mix = paused || reduced.matches ? Math.round(overviewProgress) : overviewProgress;
         heroCopy.style.setProperty('--product-hero-fade', Math.min(1, mix / .18));
         overview.style.setProperty('--intro-progress', mix);
-        overview.style.transform = `translateY(${-overviewTop}px)`;
         overview.inert = mix < .9;
         detail.firstElementChild.inert = mix >= .18;
         reveal(mix);
