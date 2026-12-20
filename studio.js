@@ -87,6 +87,11 @@ products.forEach(([name, category], i) => {
   row.onpointerenter = event => { if(event.pointerType === 'mouse'){hovering=true;select(i);} };
   row.onfocus = () => { hovering=true;select(i); };
   row.onclick = event => {
+    if (mobileCarousel() && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      select(i);
+      return;
+    }
     if (page !== 'products' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const touch = event.pointerType === 'touch' || event.pointerType === 'pen'
       || (!event.pointerType && event.detail > 0 && touchPrimary.matches);
@@ -336,12 +341,54 @@ function renderTextIndex(index) {
   $('indexRows').replaceChildren(...rows);
   selectEntry(index === textIndexes.research ? selectedPaper : 0);
 }
+const mobileWidth = matchMedia('(max-width:760px)');
+const featuredCount = 4;
+const mobileCarousel = () => mobileWidth.matches && page === 'home';
+function syncCarousel() {
+  if (page !== 'home') return;
+  $('listTitle').textContent = mobileCarousel() ? 'Featured products' : 'Selected products';
+  select(mobileCarousel() && selected >= featuredCount ? 0 : selected);
+}
+mobileWidth.addEventListener('change', syncCarousel);
+mobileWidth.addEventListener("change", () => {
+  if (mobileWidth.matches && page === "information") $("studioContact").open = true;
+});
+document.querySelector('.identity').addEventListener('click', event => {
+  if (!mobileWidth.matches || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  $('scene').scrollTop = 0;
+  select(0);
+});
+
+let swipeStart;
+$('feature').addEventListener('touchstart', event => {
+  if (!mobileCarousel()) return;
+  swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+  clearTimeout(timer);
+}, {passive:true});
+$('feature').addEventListener('touchend', event => {
+  if (!mobileCarousel()) return;
+  const end = event.changedTouches[0];
+  const dx = swipeStart ? end.clientX - swipeStart.clientX : 0;
+  if (Math.abs(dx)>32 && Math.abs(dx)>Math.abs(end.clientY-swipeStart.clientY)) {
+    event.preventDefault();
+    select((selected + (dx<0 ? 1 : -1) + featuredCount) % featuredCount);
+  } else schedule();
+  swipeStart = null;
+});
+$('feature').addEventListener('touchcancel', () => {
+  swipeStart=null;
+  if (mobileCarousel()) schedule();
+});
+
 function schedule() {
   clearTimeout(timer);
   binaryRain.update(page === 'information', !paused && !expanded && !document.hidden);
   const running = page==='home' && !expanded && !paused && !hovering && !document.hidden;
   [...$('rows').children].forEach((el,i)=>el.classList.toggle('running',running && i===selected));
-  if(running) timer=setTimeout(()=>select((selected+1)%products.length),8000);
+  if (running) {
+    const count = mobileCarousel() ? featuredCount : products.length;
+    timer=setTimeout(()=>select((selected+1)%count),8000);
+  }
   const selectedSlug = slug(selected);
   const showingProduct = ['home', 'products', 'p/' + selectedSlug].includes(page);
   const showingLipidReports = selectedSlug === 'lipd-hub' && showingProduct;
@@ -363,7 +410,7 @@ function present(i){
   const feature=$('feature');
   feature.href='#p/'+productSlug;
   feature.querySelector('strong').textContent=products[i][0];
-  feature.querySelector('span').textContent = productSlug === 'colab' ? caption : tagline ?? products[i][2];
+  feature.querySelector('span').textContent = mobileCarousel() ? product.summary : productSlug === 'colab' ? caption : tagline ?? products[i][2];
   const description = $('productDescription');
   if (description.textContent !== caption) description.textContent = caption;
   const openProduct = $('openProduct');
@@ -1271,7 +1318,9 @@ async function render() {
       {opacity: 0}
     ], {duration: 150});
   }
-  hovering=false;schedule();
+  hovering=false;
+  if (mobileCarousel()) syncCarousel();
+  else schedule();
 }
 const mode = $('mode');
 const holdDuration = 750;
