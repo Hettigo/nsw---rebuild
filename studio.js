@@ -957,6 +957,7 @@ function renderProductBar(i, overview) {
     button.type = 'button';
     button.textContent = label;
     button.addEventListener('click', () => {
+      cancelOverviewScroll?.();
       const frameDocument = overview.contentDocument;
       const shadow = frameDocument?.querySelector('product-content')?.shadowRoot;
       const target = id
@@ -969,6 +970,8 @@ function renderProductBar(i, overview) {
       target.focus({preventScroll: true});
 
       const pane = $('detail');
+      // A section jump must be able to pass the mobile overview snap point.
+      pane.classList.toggle('colab-section-jump', product === 'colab' && id !== 'overview');
       const barBottom = nav.parentElement.getBoundingClientRect().bottom;
       if (id === 'overview' || !id) {
         pane.scrollTop = overview.offsetTop;
@@ -1007,7 +1010,8 @@ async function render() {
   const route = location.hash.slice(1) || 'home';
   const showColabPricing = route === 'p/colab/pricing';
   const accessProduct = products.find(([name]) => route === 'information/access/' + encodeURIComponent(name));
-  const target = accessProduct ? 'information' : showColabPricing ? 'p/colab' : route;
+  const earlyAccess = route === 'coming-soon';
+  const target = accessProduct || earlyAccess ? 'information' : showColabPricing ? 'p/colab' : route;
   const tuning = target === tuningTarget;
   tuningTarget = undefined;
   cancelHold();
@@ -1035,6 +1039,7 @@ async function render() {
   $('connectProfiles').hidden = !contactPage;
   if (contactPage) {
     $('studioContact').open = true;
+    if (earlyAccess) $('requestSubject').value = 'Early access request';
     if (accessProduct) $('requestSubject').value = accessProduct[0] + ' access request';
   }
   $('indexPreview').querySelector('.indexPreview-card').hidden = contactPage;
@@ -1060,6 +1065,7 @@ async function render() {
   productBarScroll?.abort();
   document.body.classList.remove('product-bar-hidden');
   detail.onscroll = null;
+  detail.classList.remove('colab-section-jump');
   if (reading && hasScrollIntro(slug(i))) detail.tabIndex = 0;
   else detail.removeAttribute('tabindex');
   productLayoutObserver?.disconnect();
@@ -1174,6 +1180,7 @@ async function render() {
         if (!overview.inert) detail.scrollTop = overview.offsetTop;
       }
       const overviewTop = overview.offsetTop - detail.scrollTop;
+      if (colabReading && overviewTop >= 0) detail.classList.remove('colab-section-jump');
       const overviewProgress = Math.min(1, Math.max(0, 1 - overviewTop / detail.clientHeight));
       if (reveal) {
         const mix = paused || reduced.matches ? Math.round(overviewProgress) : overviewProgress;
