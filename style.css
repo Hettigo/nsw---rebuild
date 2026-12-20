@@ -1417,3 +1417,14 @@ body:has(.productHero[inert] + .product-intro) footer {
 @media (prefers-reduced-motion: reduce) {
   .lipid-cursor, .lipid-cursor i { transition: none; }
 }
+
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .expanded #thumbnails img {
+    transition: filter 300ms ease-in-out, opacity 300ms ease-in-out;
+  }
+
+  .expanded #thumbnails:has(.thumb:hover) .thumb:not(:hover) img {
+    filter: blur(2.5px);
+    opacity: 0.85;
+  }
+}

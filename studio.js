@@ -431,38 +431,6 @@ function menu(open) {
 }
 $('expand').onclick=()=>menu(!expanded);
 $('shell').addEventListener('click',event=>{if(event.target.closest('a')) menu(false)});
-function animateColabDots(frameDocument) {
-  const grid = frameDocument.querySelector('.collaboration');
-  const view = frameDocument.defaultView;
-  let timer;
-
-  function blink() {
-    if (!paused && !reduced.matches && !expanded && !document.hidden) {
-      // Align each pulse with the centred 16px grid, clear of the wordmark.
-      const angle = Math.random() * 2 * Math.PI;
-      const radius = .27 + Math.random() * .18;
-      const x = Math.round(Math.cos(angle) * radius * grid.clientWidth / 16);
-      const y = Math.round(Math.sin(angle) * radius * grid.clientHeight / 16);
-      const dot = frameDocument.createElement('div');
-      dot.className = 'grid-blink';
-      dot.style.transform = `translate(${x * 16}px, ${y * 16}px)`;
-      grid.prepend(dot);
-      const pulse = dot.animate({opacity: [0, .475, 0]}, {
-        duration: 1800 + Math.random() * 450,
-        easing: 'ease-in-out'
-      });
-      pulse.onfinish = () => dot.remove();
-    }
-    timer = view.setTimeout(blink, 480 + Math.random() * 540);
-  }
-
-  const observer = new view.IntersectionObserver(([entry]) => {
-    view.clearTimeout(timer);
-    if (entry.isIntersecting) blink();
-  });
-  observer.observe(grid);
-}
-
 function hasScrollIntro(product) {
   return product === 'nsqr' || product === 'vault' || product === 'presence' || product === 'lipd-hub';
 }
@@ -1256,7 +1224,6 @@ async function render() {
         embeddedDocument = overview.contentDocument;
         if (!embeddedDocument?.body || !detail.contains(overview)) return;
         embeddedDocument.documentElement.classList.add('studio-embedded');
-        if (colabReading) animateColabDots(embeddedDocument);
         if (!colabReading) {
           productLayoutObserver.observe(embeddedDocument.body);
           forwardProductFrameScroll(embeddedDocument, detail);
